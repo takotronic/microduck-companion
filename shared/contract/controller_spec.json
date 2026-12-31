@@ -1,0 +1,509 @@
+{
+  "schema_version": 1,
+  "robot": "pollen-robotics/microduck",
+  "source_reference": "pollen-robotics/microduck (padd/src/main.rs, docs/robot/cheatsheet.md, docs/robot/pair-a-gamepad.md)",
+  "default_physical_layout": "nintendo_pro",
+  "layouts": {
+    "nintendo_pro": {
+      "label_de": "Mitgelieferter Pro-Controller (Nintendo-Aufdruck)",
+      "note_de": "Physischer Aufdruck auf dem mitgelieferten Switch-Pro-Controller. A/B und X/Y sind gegenüber Xbox vertauscht."
+    },
+    "xbox": {
+      "label_de": "Xbox / Standard-Layout (logische padd-Namen)",
+      "note_de": "Logische Zuordnung von padd/evdev: South=a, East=b, West=x, North=y."
+    }
+  },
+  "modes": [
+    {
+      "id": "move",
+      "dpad_direction": "left",
+      "title_de": "Gehen (Standard)",
+      "short_de": "Steuerkreuz Links · Laufen & Drehen",
+      "description_de": "Der Startmodus nach dem Einschalten. Der linke Stick lässt die Ente vorwärts, rückwärts und seitwärts gehen, der rechte Stick dreht sie auf der Stelle.",
+      "left_stick": {
+        "up_de": "Vorwärts gehen",
+        "down_de": "Rückwärts gehen",
+        "left_de": "Seitwärts nach links",
+        "right_de": "Seitwärts nach rechts"
+      },
+      "right_stick": {
+        "up_de": "Keine Funktion",
+        "down_de": "Keine Funktion",
+        "left_de": "Nach links drehen",
+        "right_de": "Nach rechts drehen"
+      },
+      "body_moves": true,
+      "head_moves": false,
+      "idle_look_around": true,
+      "required_pose_de": "Stehend (Motor-Policy aktiv)"
+    },
+    {
+      "id": "head",
+      "dpad_direction": "up",
+      "title_de": "Nur Kopf",
+      "short_de": "Steuerkreuz Oben · Kopf & Hals",
+      "description_de": "Der Körper bleibt ruhig stehen. Beide Sticks steuern Kopf und Hals frei – ideal zum Umsehen, Nicken und Neigen.",
+      "left_stick": {
+        "up_de": "Kopf nach oben (Nicken hoch)",
+        "down_de": "Kopf nach unten (Nicken runter)",
+        "left_de": "Kopf nach links drehen (Yaw)",
+        "right_de": "Kopf nach rechts drehen (Yaw)"
+      },
+      "right_stick": {
+        "up_de": "Hals nach vorn/oben neigen (Neck Pitch)",
+        "down_de": "Hals zurück/unten neigen (Neck Pitch)",
+        "left_de": "Kopf nach links schief legen (Roll)",
+        "right_de": "Kopf nach rechts schief legen (Roll)"
+      },
+      "body_moves": false,
+      "head_moves": true,
+      "idle_look_around": false,
+      "required_pose_de": "Stehend oder sitzend (Policy aktiv)"
+    },
+    {
+      "id": "head_and_move",
+      "dpad_direction": "right",
+      "title_de": "Gehen + Kopf",
+      "short_de": "Steuerkreuz Rechts · Gleichzeitig laufen & schauen",
+      "description_de": "Linker Stick geht vor/zurück und dreht, rechter Stick lenkt den Kopf. Mit aktiviertem Pro-Controller-IMU steuert das Neigen des Controllers den Kopf – erneutes Drücken zentriert den Gyro!",
+      "left_stick": {
+        "up_de": "Vorwärts gehen",
+        "down_de": "Rückwärts gehen",
+        "left_de": "Nach links drehen",
+        "right_de": "Nach rechts drehen"
+      },
+      "right_stick": {
+        "up_de": "Kopf nach oben schauen (ohne IMU)",
+        "down_de": "Kopf nach unten schauen (ohne IMU)",
+        "left_de": "Kopf nach links schauen (ohne IMU)",
+        "right_de": "Kopf nach rechts schauen (ohne IMU)"
+      },
+      "imu_note_de": "Bei aktivem [pad_imu_head_control] neigst/drehst du einfach den gesamten Controller für den Kopf; beide Sticks bleiben im Geh-Modus.",
+      "body_moves": true,
+      "head_moves": true,
+      "idle_look_around": false,
+      "required_pose_de": "Stehend (Motor-Policy aktiv)"
+    },
+    {
+      "id": "body_and_head",
+      "dpad_direction": "down",
+      "title_de": "Körperhaltung + Kopf",
+      "short_de": "Steuerkreuz Unten · Haltung, Knie & Lehnen",
+      "description_de": "Die Ente läuft nicht, sondern richtet sich auf, geht in die Knie oder lehnt sich seitwärts. Rechter Stick steuert den Kopf. Im Fußballmodus startet diese Taste stattdessen den autonomen Fußball!",
+      "left_stick": {
+        "up_de": "Aufrichten (höher stehen)",
+        "down_de": "In die Knie gehen (ducken)",
+        "left_de": "Körper nach links lehnen",
+        "right_de": "Körper nach rechts lehnen"
+      },
+      "right_stick": {
+        "up_de": "Kopf nach oben schauen",
+        "down_de": "Kopf nach unten schauen",
+        "left_de": "Kopf nach links schauen",
+        "right_de": "Kopf nach rechts schauen"
+      },
+      "body_moves": true,
+      "head_moves": true,
+      "idle_look_around": false,
+      "required_pose_de": "Stehend (Motor-Policy aktiv)"
+    }
+  ],
+  "controls": [
+    {
+      "id": "south",
+      "logical_key": "a",
+      "nintendo_label": "B (unten)",
+      "xbox_label": "A (unten)",
+      "view": "front",
+      "bindable": true,
+      "safety_protected": false,
+      "default_skill": "sit_toggle",
+      "title_de": "Hinsetzen / Aufstehen",
+      "short_press_de": "Wechselt zwischen Sitzen und Stehen (Standard: sit_toggle).",
+      "long_press_de": "Keine gesonderte Langdruck-Funktion.",
+      "required_pose_de": "Stehend (zum Hinsetzen) oder sitzend (zum Aufstehen) bei aktiver Policy.",
+      "combos_de": "Im Rollermodus (mode=roller) ohne Funktion."
+    },
+    {
+      "id": "east",
+      "logical_key": "b",
+      "nintendo_label": "A (rechts)",
+      "xbox_label": "B (rechts)",
+      "view": "front",
+      "bindable": true,
+      "safety_protected": false,
+      "default_skill": "ground_pick",
+      "title_de": "Vom Boden aufheben (Greifen)",
+      "short_press_de": "Startet ground_pick: Ente beugt sich zum Boden, fasst mit dem Schnabel zu und richtet sich wieder auf. Im Rollermodus: Ducken.",
+      "long_press_de": "Keine gesonderte Langdruck-Funktion.",
+      "required_pose_de": "Stehend (Policy aktiv, ebene Fläche). Zum Loslassen danach ZL oder ZR drücken.",
+      "combos_de": "Schnabel wieder öffnen: ZL (LT) oder ZR (RT) antippen."
+    },
+    {
+      "id": "west",
+      "logical_key": "x",
+      "nintendo_label": "Y (links)",
+      "xbox_label": "X (links)",
+      "view": "front",
+      "bindable": true,
+      "safety_protected": false,
+      "default_skill": "",
+      "title_de": "Freie Skill-Taste (Standard: leer)",
+      "short_press_de": "Standardmäßig unbelegt – der ideale Platz für eigene oder Community-Skills (z. B. polite-bow, kick_left).",
+      "long_press_de": "Wird beim Gedrückthalten automatisch erneut gesendet (ideal für verkettbare Skills wie Roulade oder Emotionen).",
+      "required_pose_de": "Abhängig vom zugewiesenen Skill (standing oder seated).",
+      "combos_de": "Konfigurierbar über Controller-Konfigurator (pad.bind x <skill>)."
+    },
+    {
+      "id": "north",
+      "logical_key": "y",
+      "nintendo_label": "X (oben)",
+      "xbox_label": "Y (oben)",
+      "view": "front",
+      "bindable": true,
+      "safety_protected": false,
+      "default_skill": "excited",
+      "title_de": "Freuen (Emotion: excited)",
+      "short_press_de": "Spielt die Emotion „excited“ (Kopf-, Körper- & Schnabelanimation + Entenstimme).",
+      "long_press_de": "Keine gesonderte Langdruck-Funktion.",
+      "required_pose_de": "Stehend oder sitzend (Policy aktiv).",
+      "combos_de": "Konfigurierbar über pad.bind y <skill>."
+    },
+    {
+      "id": "lb",
+      "logical_key": "lb",
+      "nintendo_label": "L (Schulter links)",
+      "xbox_label": "LB (Schulter links)",
+      "view": "top",
+      "bindable": true,
+      "safety_protected": false,
+      "default_skill": "yes",
+      "title_de": "Zustimmen / Ja (Fußball: Linker Kick)",
+      "short_press_de": "Spielt die Emotion „yes“ (Nicken + Stimme). Im Fußballmodus tritt die Ente stattdessen mit dem linken Fuß (kick_left).",
+      "long_press_de": "Keine gesonderte Langdruck-Funktion.",
+      "required_pose_de": "Stehend oder sitzend (im Fußballmodus stehend).",
+      "combos_de": "Konfigurierbar über pad.bind lb <skill>."
+    },
+    {
+      "id": "rb",
+      "logical_key": "rb",
+      "nintendo_label": "R (Schulter rechts)",
+      "xbox_label": "RB (Schulter rechts)",
+      "view": "top",
+      "bindable": true,
+      "safety_protected": false,
+      "default_skill": "no",
+      "title_de": "Verneinen / Nein (Fußball: Rechter Kick)",
+      "short_press_de": "Spielt die Emotion „no“ (Kopfschütteln + Stimme). Im Fußballmodus tritt die Ente stattdessen mit dem rechten Fuß (kick_right).",
+      "long_press_de": "Keine gesonderte Langdruck-Funktion.",
+      "required_pose_de": "Stehend oder sitzend (im Fußballmodus stehend).",
+      "combos_de": "Konfigurierbar über pad.bind rb <skill>."
+    },
+    {
+      "id": "lt",
+      "logical_key": "lt",
+      "nintendo_label": "ZL (Trigger links)",
+      "xbox_label": "LT (Trigger links)",
+      "view": "top",
+      "bindable": false,
+      "safety_protected": true,
+      "default_skill": "mouth_wheee",
+      "title_de": "Schnabel öffnen + „Wheee“-Laut",
+      "short_press_de": "Öffnet den Schnabel stufenlos proportional zum Druck – öffnet ihn auch zum Loslassen eines gegriffenen Objekts.",
+      "long_press_de": "Hält den Schnabel offen und spielt den „Wheee“-Entenlaut solange gedrückt.",
+      "required_pose_de": "Jede Position (auch sitzend).",
+      "combos_de": "Nicht umbelegbar (feste Hardware-Zuordnung in padd)."
+    },
+    {
+      "id": "rt",
+      "logical_key": "rt",
+      "nintendo_label": "ZR (Trigger rechts)",
+      "xbox_label": "RT (Trigger rechts)",
+      "view": "top",
+      "bindable": false,
+      "safety_protected": true,
+      "default_skill": "mouth_quack",
+      "title_de": "Schnabel öffnen + Quaken",
+      "short_press_de": "Öffnet den Schnabel stufenlos und quakt – öffnet den Schnabel auch zum Loslassen nach ground_pick.",
+      "long_press_de": "Hält den Schnabel weit geöffnet.",
+      "required_pose_de": "Jede Position (auch sitzend).",
+      "combos_de": "Nicht umbelegbar (feste Hardware-Zuordnung in padd)."
+    },
+    {
+      "id": "dpad_left",
+      "logical_key": "dpad_left",
+      "nintendo_label": "Steuerkreuz Links",
+      "xbox_label": "D-Pad Links",
+      "view": "front",
+      "bindable": false,
+      "safety_protected": true,
+      "default_skill": "mode_move",
+      "title_de": "Modus: Gehen (Move)",
+      "short_press_de": "Wählt den Geh-Modus. Zentriert den Kopf wieder geradeaus.",
+      "long_press_de": "Wie kurzer Druck (direkte Moduswahl, kein Toggle).",
+      "required_pose_de": "Stehend (Policy aktiv).",
+      "combos_de": "Startmodus bei jedem Verbinden des Controllers."
+    },
+    {
+      "id": "dpad_up",
+      "logical_key": "dpad_up",
+      "nintendo_label": "Steuerkreuz Oben",
+      "xbox_label": "D-Pad Oben",
+      "view": "front",
+      "bindable": false,
+      "safety_protected": true,
+      "default_skill": "mode_head",
+      "title_de": "Modus: Nur Kopf (Head)",
+      "short_press_de": "Wählt die reine Kopf- & Halssteuerung. Körper bleibt stehen.",
+      "long_press_de": "Wie kurzer Druck.",
+      "required_pose_de": "Stehend oder sitzend.",
+      "combos_de": "Links = Kopf Yaw/Pitch, Rechts = Hals Pitch / Kopf Roll."
+    },
+    {
+      "id": "dpad_right",
+      "logical_key": "dpad_right",
+      "nintendo_label": "Steuerkreuz Rechts",
+      "xbox_label": "D-Pad Rechts",
+      "view": "front",
+      "bindable": false,
+      "safety_protected": true,
+      "default_skill": "mode_head_move",
+      "title_de": "Modus: Gehen + Kopf (Head + Move)",
+      "short_press_de": "Gleichzeitiges Gehen und Kopfsteuern. Mit Controller-IMU: erneut drücken zentriert den Gyro-Drift.",
+      "long_press_de": "Wie kurzer Druck.",
+      "required_pose_de": "Stehend (Policy aktiv).",
+      "combos_de": "Bei aktiviertem IMU-Kopfmodus zentriert jeder Druck die Blickmitte."
+    },
+    {
+      "id": "dpad_down",
+      "logical_key": "dpad_down",
+      "nintendo_label": "Steuerkreuz Unten",
+      "xbox_label": "D-Pad Unten",
+      "view": "front",
+      "bindable": false,
+      "safety_protected": true,
+      "default_skill": "mode_body_head",
+      "title_de": "Modus: Körperhaltung + Kopf",
+      "short_press_de": "Körper aufrichten, ducken, seitlich lehnen + Kopf steuern. Im Fußballmodus: autonomer Fußball!",
+      "long_press_de": "Wie kurzer Druck.",
+      "required_pose_de": "Stehend (Policy aktiv).",
+      "combos_de": "Beim Verlassen des Modus kehrt der Körper sanft in Normalhöhe zurück."
+    },
+    {
+      "id": "left_stick",
+      "logical_key": "left_stick",
+      "nintendo_label": "Linker Joystick",
+      "xbox_label": "Linker Joystick (LS)",
+      "view": "front",
+      "bindable": false,
+      "safety_protected": true,
+      "default_skill": "mode_dependent",
+      "title_de": "Linker Joystick (modusabhängig)",
+      "short_press_de": "Funktion hängt vom gewählten Steuerkreuz-Modus ab (Gehen / Kopf / Gehen+Drehen / Körperhaltung). Loslassen stoppt sofort (Deadman).",
+      "long_press_de": "Solange gehalten, wird der Befehl laufend gesendet.",
+      "required_pose_de": "Policy aktiv.",
+      "combos_de": "Siehe 4 Bewegungsmodi oben."
+    },
+    {
+      "id": "right_stick",
+      "logical_key": "right_stick",
+      "nintendo_label": "Rechter Joystick",
+      "xbox_label": "Rechter Joystick (RS)",
+      "view": "front",
+      "bindable": false,
+      "safety_protected": true,
+      "default_skill": "mode_dependent",
+      "title_de": "Rechter Joystick (modusabhängig)",
+      "short_press_de": "Funktion hängt vom gewählten Steuerkreuz-Modus ab (Drehen / Hals+Roll / Kopf schauen).",
+      "long_press_de": "Solange gehalten, wird die Position/Drehung aktiv gehalten.",
+      "required_pose_de": "Policy aktiv.",
+      "combos_de": "Siehe 4 Bewegungsmodi oben."
+    },
+    {
+      "id": "start",
+      "logical_key": "start",
+      "nintendo_label": "+ (Plus / Start)",
+      "xbox_label": "Menu / Start",
+      "view": "front",
+      "bindable": false,
+      "safety_protected": true,
+      "default_skill": "enable_home",
+      "title_de": "Aufwecken / Policy An-Aus / Grundposition",
+      "short_press_de": "1. Druck: Motoren an & 2 s Rampe in Grund-/Sitzposition. 2. Druck: Aufstehen & Lauf-Policy aktivieren. Danach schaltet jeder Druck die Policy an/aus.",
+      "long_press_de": "1,5 Sekunden halten: Fährt sofort in die Grundposition (Home-Pose), Motoren steif, Policy aus.",
+      "required_pose_de": "Jede sichere Stand- oder Sitzposition.",
+      "combos_de": "Sicherheitsfunktion – nicht umbelegbar."
+    },
+    {
+      "id": "select",
+      "logical_key": "select",
+      "nintendo_label": "− (Minus / Select)",
+      "xbox_label": "View / Select",
+      "view": "front",
+      "bindable": false,
+      "safety_protected": true,
+      "default_skill": "rest_shutdown",
+      "title_de": "Ruheposition (2 s) / Ausschalten (4 s)",
+      "short_press_de": "Kurzer Druck löst absichtlich nichts aus (Schutz vor versehentlichem Berühren).",
+      "long_press_de": "2 Sekunden halten: Ente setzt sich ab, Motoren aus & Servos werden neu gestartet (robot.rest – löst auch Motor-Überlast!). 4 Sekunden halten: Ente fährt komplett herunter (robot.shutdown).",
+      "required_pose_de": "Jede Position.",
+      "combos_de": "Sicherheitsfunktion – nicht umbelegbar."
+    },
+    {
+      "id": "home",
+      "logical_key": "home",
+      "nintendo_label": "Home (Haus)",
+      "xbox_label": "Xbox / Guide",
+      "view": "front",
+      "bindable": false,
+      "safety_protected": true,
+      "default_skill": "flashlight_toggle",
+      "title_de": "Gesichtslicht umschalten / Controller wecken",
+      "short_press_de": "Kurzes Antippen (< 1 s, beim Loslassen) schaltet das Gesichtslicht der Ente ein/aus (robot.flashlight toggle) und weckt einen gekoppelten Controller auf.",
+      "long_press_de": "Ab 1 s Halten keine Roboteraktion (schaltet Controller aus, ohne das Licht umzuschalten).",
+      "required_pose_de": "Jede Position.",
+      "combos_de": "Nicht umbelegbar. Zum erstmaligen Koppeln die kleine Sync-Taste an der Oberseite nutzen."
+    },
+    {
+      "id": "sync",
+      "logical_key": "sync",
+      "nintendo_label": "Sync / Pairing (Oberseite)",
+      "xbox_label": "Sync (Oberseite)",
+      "view": "top",
+      "bindable": false,
+      "safety_protected": true,
+      "default_skill": "pad_pair",
+      "title_de": "Bluetooth-Kopplungstaste",
+      "short_press_de": "Kurzer Druck ohne Wirkung.",
+      "long_press_de": "An der Oberseite neben USB-C gedrückt halten, bis die Spieler-LEDs hin- und herlaufen (Pro Controller) bzw. schnell blinken (Xbox). Danach in der App „Controller koppeln“ starten.",
+      "required_pose_de": "Ente eingeschaltet.",
+      "combos_de": "Alternativ über NFC-Tag microduck_gamepad_pairing am Kopf der Ente."
+    }
+  ],
+  "guides": [
+    {
+      "id": "power_on",
+      "title_de": "Ente einschalten",
+      "steps_de": [
+        "Stelle die Microduck auf eine ebene Fläche mit etwas Platz.",
+        "Schalte den Hauptschalter ein und warte ca. 20–30 Sekunden, bis das Boot-Quaken ertönt.",
+        "Verbinde dich in der App (WLAN-Suche oder gespeicherte Ente)."
+      ]
+    },
+    {
+      "id": "pair_controller",
+      "title_de": "Controller verbinden",
+      "steps_de": [
+        "Bereits gekoppelt: Kurz die Home-Taste drücken – die Ente begrüßt den Controller mit einem Quaken.",
+        "Neu koppeln: Kleine Sync-Taste an der Oberseite (neben USB-C) halten, bis die LEDs laufen/schnell blinken.",
+        "In der App unter Einstellungen → Controller auf „Controller koppeln“ tippen (oder NFC-Tag an den Kopf halten)."
+      ]
+    },
+    {
+      "id": "stand_up",
+      "title_de": "Aufstehen",
+      "steps_de": [
+        "Auf dem Controller: Taste + (Start) einmal kurz drücken (Motoren an), dann ein zweites Mal drücken – die Ente steht auf und ist gehbereit.",
+        "Sitzt sie bereits bei aktiver Policy: Untere Taste (Nintendo B / Xbox A) kurz drücken.",
+        "In der App: Modus „LAUFEN“ wählen oder im Tab Steuern „Aufstehen“ antippen."
+      ]
+    },
+    {
+      "id": "sit_down",
+      "title_de": "Hinsetzen",
+      "steps_de": [
+        "Controller: Untere Taste (Nintendo B / Xbox A) kurz drücken – die Ente setzt sich kontrolliert ab.",
+        "App: Im Tab Steuern auf den roten „SITZ“-Button tippen oder „Setz dich hin“ sagen.",
+        "Hinweis: Im Sitzen sind nur Aufstehen und spezielle Sitz-Skills (entry_pose=seated) erlaubt."
+      ]
+    },
+    {
+      "id": "walk_and_look",
+      "title_de": "Gehen und gleichzeitig schauen",
+      "steps_de": [
+        "Steuerkreuz RECHTS drücken (Modus „Gehen + Kopf“).",
+        "Mit dem linken Joystick vor-/rückwärts gehen und drehen.",
+        "Mit dem rechten Joystick den Kopf schwenken – oder bei aktiviertem Controller-IMU einfach den ganzen Controller neigen (nochmal Steuerkreuz RECHTS zentriert die Mitte)."
+      ]
+    },
+    {
+      "id": "move_head",
+      "title_de": "Kopf bewegen (ohne zu laufen)",
+      "steps_de": [
+        "Steuerkreuz OBEN drücken (Modus „Nur Kopf“).",
+        "Linker Stick dreht den Kopf (Links/Rechts) und nickt (Hoch/Runter).",
+        "Rechter Stick neigt den Hals vor/zurück und legt den Kopf neugierig schief (Roll)."
+      ]
+    },
+    {
+      "id": "open_beak",
+      "title_de": "Schnabel öffnen",
+      "steps_de": [
+        "Linken Trigger ZL (LT) drücken: Schnabel öffnet sich stufenlos + „Wheee“-Laut solange gehalten.",
+        "Rechten Trigger ZR (RT) drücken: Schnabel öffnet sich + Quaken.",
+        "Beim Loslassen schließt sich der Schnabel automatisch wieder."
+      ]
+    },
+    {
+      "id": "pick_up_object",
+      "title_de": "Einen Gegenstand aufheben (Greifen)",
+      "steps_de": [
+        "Lege einen kleinen, leichten Gegenstand ca. 8–12 cm direkt vor die Ente (stehend, Policy aktiv).",
+        "Drücke die rechte Taste (Nintendo A / Xbox B) für ground_pick – oder nutze in der App „Greifen“ (bzw. bei installiertem object-grasp-v2 mit Ziel-Koordinate x/y).",
+        "Wichtig: Die Ente greift mit dem Schnabel und richtet sich geschlossen wieder auf. Der Schnabel muss beim Aufheben NICHT manuell geöffnet werden."
+      ]
+    },
+    {
+      "id": "release_object",
+      "title_de": "Einen Gegenstand loslassen",
+      "steps_de": [
+        "Nach ground_pick hält die Ente den Gegenstand im geschlossenen Schnabel.",
+        "Tippe kurz auf ZL (LT) oder ZR (RT) (oder in der App „Schnabel öffnen“), um den Schnabel zu öffnen und das Objekt fallen zu lassen."
+      ]
+    },
+    {
+      "id": "home_pose",
+      "title_de": "Zur Grundposition zurückkehren",
+      "steps_de": [
+        "Halte + (Start) 1,5 Sekunden lang gedrückt.",
+        "Die Ente kehrt sofort in die neutrale Grundhaltung (Home-Pose) zurück; die Lauf-Policy pausiert, Motoren bleiben stabil."
+      ]
+    },
+    {
+      "id": "disable_motors",
+      "title_de": "Motoren deaktivieren & Servos zurücksetzen",
+      "steps_de": [
+        "Halte − (Select) genau 2 Sekunden lang gedrückt, bis die Ente sich hinsetzt.",
+        "Sie geht sanft in die Ruheposition, schaltet die Motorkraft ab und startet die Servos neu (hilft auch nach einer Motor-Überlast!).",
+        "In der App: Der rote STOPP-Button stoppt sofort jede Bewegung; unter Diagnose steht zusätzlich „Ruhe / Motoren aus“ (robot.rest)."
+      ]
+    },
+    {
+      "id": "power_off",
+      "title_de": "Ente sicher ausschalten",
+      "steps_de": [
+        "Halte − (Select) 4 Sekunden lang gedrückt.",
+        "Nach 2 Sekunden setzt sich die Ente ab (Ruhe), und sobald sie sicher ruht, schaltet sich der Rechner automatisch aus.",
+        "Danach den physischen Akkuschalter ausschalten."
+      ]
+    },
+    {
+      "id": "reconnect_controller",
+      "title_de": "Controller neu verbinden",
+      "steps_de": [
+        "Bricht die Verbindung während des Laufens für > 1 s ab, fragt die Ente mit einem steigenden Quaken und setzt sich sicher hin.",
+        "Drücke kurz die Home-Taste am Controller – nach dem Begrüßungs-Quaken drücke Nintendo B / Xbox A zum Aufstehen."
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "title_de": "Häufige Probleme schnell lösen",
+      "steps_de": [
+        "„Die Ente bewegt nur den Kopf und läuft nicht!“ → Du bist im Kopf-Modus (Steuerkreuz Oben) oder Haltungs-Modus (Unten). Drücke Steuerkreuz LINKS für normales Gehen.",
+        "„Sticks bewegen sich, Ente steht still“ → Policy pausiert oder Ente sitzt. Drücke + (Start) kurz zum Aktivieren.",
+        "„Taste A und B verwechselt“ → Der Pro Controller druckt Nintendo-Buchstaben (B unten = Aufstehen/Sitzen, A rechts = Greifen).",
+        "„Ein Motor hat abgeschaltet (Überlast)“ → − (Select) 2 Sekunden halten für robot.rest, dann neu mit + (Start) aufstehen."
+      ]
+    }
+  ]
+}

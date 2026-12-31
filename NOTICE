@@ -1,0 +1,58 @@
+Microduck AI Companion Suite
+Copyright 2026 Microduck Companion Contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+================================================================================
+Hardware & Ecosystem Attribution
+================================================================================
+
+- Pollen Robotics & Hugging Face Microduck
+  This repository is an independent, community-maintained open-source companion
+  project built to interoperate with the Pollen Robotics × Hugging Face
+  Microduck robot hardware, RPC/WebRTC protocols, and browser simulator.
+  "Pollen Robotics", "Hugging Face", and "Microduck" are trademarks of their
+  respective owners. This project is not officially affiliated with or endorsed
+  by Pollen Robotics or Hugging Face.
+  Reference links:
+  - https://github.com/pollen-robotics/microduck
+  - https://huggingface.co/pollen-robotics
+
+================================================================================
+Optional Local AI & Vision Models (Not Bundled in This Repository)
+================================================================================
+
+- Google Gemma 4 / LiteRT-LM (com.google.ai.edge.litertlm)
+  On-device inference runtime by Google LLC. Optional `.litertlm` model weights
+  are downloaded separately by the user and remain subject to the Gemma Terms
+  of Use (https://ai.google.dev/gemma/terms).
+
+- OpenCV Model Zoo — SFace Face Recognition (face_recognition_sface_2021dec.onnx)
+  Optional local face embedding model by the OpenCV contributors (Apache-2.0 /
+  MIT as distributed in opencv_zoo). Downloaded separately by the user.
+
+================================================================================
+Third-Party Open-Source Libraries & Protocols
+================================================================================
+
+- Noise Protocol Framework (Noise_NNpsk0_25519_ChaChaPoly_SHA256)
+  Trevor Perrin — Public Domain (CC0 1.0).
+
+- AndroidX, Jetpack Compose, CameraX, and Kotlin Standard Library
+  Google LLC & JetBrains s.r.o. — Apache License 2.0.
+
+- Google ML Kit (On-Device Face Detection & Barcode Scanning)
+  Google LLC — Google APIs Terms of Service / Android Software SDK terms.
+
+- ONNX Runtime (com.microsoft.onnxruntime)
+  Microsoft Corporation — MIT License.
+
+- OkHttp (com.squareup.okhttp3)
+  Square, Inc. — Apache License 2.0.
+
+- JSch (com.github.mwiede:jsch) & Bouncy Castle (org.bouncycastle)
+  BSD-style License & MIT-style Bouncy Castle License.
+
+- Rust Crates in duck-audio-bridge-rs
+  See `duck-audio-bridge-rs/Cargo.toml` and `Cargo.lock` for exact crate
+  versions and licenses (MIT / Apache-2.0).

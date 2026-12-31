@@ -1,0 +1,342 @@
+name: Microduck Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Optional tag name to publish a GitHub Release (e.g. v4.2.0). Leave empty for dry-run build artifacts only.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  audit-and-test-linux:
+    name: Strict Audit, Android JVM & Linux Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run strict OSS security, PII, hygiene, and 5-language i18n audit
+        run: python tools/oss_security_audit.py --target . --respect-gitignore --strict-pii
+
+      - name: Install Python dependencies for companion unit tests
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r windows/requirements.txt || pip install cryptography paramiko pillow numpy
+
+      - name: Verify 3D-toy OpenSCAD generator
+        run: python tools/generate_3d_toys_scad.py --out "${RUNNER_TEMP}/scad-smoke" --manifest
+
+      - name: Run Windows companion unit tests (Linux runner)
+        working-directory: windows
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Run Android JVM unit tests (prodDebug)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew testProdDebugUnitTest --stacktrace
+
+  test-windows-x64:
+    name: Windows x64 (x86_64) Companion Verification
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: 'x64'
+
+      - name: Install Windows x64 Python dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r windows/requirements.txt
+          if ($LASTEXITCODE -ne 0) { pip install cryptography paramiko zeroconf pillow numpy }
+
+      - name: Run full Windows Companion test suite on native x64 (x86_64)
+        shell: pwsh
+        working-directory: windows
+        run: |
+          python -c "import platform; print('Verified Windows arch:', platform.machine(), platform.architecture())"
+          python -m unittest discover -s tests -p "test_*.py" -v
+
+  build-and-release:
+    name: Build ARM64 + x86_64 Artifacts & Publish Release
+    needs: [audit-and-test-linux, test-windows-x64]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-musl,x86_64-unknown-linux-musl
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Resolve release version tag
+        id: version
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF#refs/tags/}"
+            SHOULD_RELEASE="true"
+          elif [[ -n "${{ github.event.inputs.tag_name }}" ]]; then
+            TAG="${{ github.event.inputs.tag_name }}"
+            SHOULD_RELEASE="true"
+          else
+            TAG="v4.2.0-snapshot-${GITHUB_SHA::7}"
+            SHOULD_RELEASE="false"
+          fi
+          echo "tag=${TAG}" >> "${GITHUB_OUTPUT}"
+          echo "should_release=${SHOULD_RELEASE}" >> "${GITHUB_OUTPUT}"
+          echo "Resolved release tag: ${TAG} (publish=${SHOULD_RELEASE})"
+
+      - name: Build static ARM64 & x86_64 Rust audio bridge binaries
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          mkdir -p release-artifacts android/app/src/main/assets
+          cargo run --manifest-path duck-audio-bridge-rs/Cargo.toml -- --self-test
+          rustup component add llvm-tools-preview
+          RUST_LLD_BIN="$(find "$(rustc --print sysroot)" -name 'rust-lld' -type f | head -n 1)"
+          if [[ -z "${RUST_LLD_BIN}" ]]; then
+            echo "ERROR: rust-lld not found in rustc sysroot!" >&2
+            exit 1
+          fi
+          export PATH="$(dirname "${RUST_LLD_BIN}"):${PATH}"
+          echo "Using rust-lld at: ${RUST_LLD_BIN}"
+
+          # 1. ARM64 static musl binary for real Pollen Microduck robot (RK3566 / Radxa Zero 3W)
+          RUSTFLAGS="-C linker=rust-lld" cargo build \
+            --manifest-path duck-audio-bridge-rs/Cargo.toml \
+            --release \
+            --target aarch64-unknown-linux-musl
+
+          BRIDGE_ARM64="duck-audio-bridge-rs/target/aarch64-unknown-linux-musl/release/duck-audio-bridge"
+          if [[ ! -s "${BRIDGE_ARM64}" ]]; then
+            echo "ERROR: Built Rust ARM64 audio bridge binary missing!" >&2
+            exit 1
+          fi
+          cp "${BRIDGE_ARM64}" duck-audio-bridge-rs/duck-audio-bridge-aarch64
+          cp "${BRIDGE_ARM64}" android/app/src/main/assets/duck-audio-bridge-aarch64
+          chmod +x duck-audio-bridge-rs/duck-audio-bridge-aarch64 android/app/src/main/assets/duck-audio-bridge-aarch64
+
+          # 2. x86_64 static musl binary for x86_64 Linux hosts / simulators
+          RUSTFLAGS="-C linker=rust-lld" cargo build \
+            --manifest-path duck-audio-bridge-rs/Cargo.toml \
+            --release \
+            --target x86_64-unknown-linux-musl
+
+          BRIDGE_X64="duck-audio-bridge-rs/target/x86_64-unknown-linux-musl/release/duck-audio-bridge"
+          if [[ ! -s "${BRIDGE_X64}" ]]; then
+            echo "ERROR: Built Rust x86_64 audio bridge binary missing!" >&2
+            exit 1
+          fi
+          "${BRIDGE_X64}" --self-test
+          cp "${BRIDGE_X64}" "release-artifacts/duck-audio-bridge-linux-x86_64-${RELEASE_TAG}"
+          cp "${BRIDGE_ARM64}" "release-artifacts/duck-audio-bridge-linux-aarch64-${RELEASE_TAG}"
+          ls -lh release-artifacts/duck-audio-bridge-*
+
+      - name: Build immediately installable Android APKs (arm64-v8a, x86_64, and universal)
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          mkdir -p release-artifacts
+          BUILD_TOOLS_DIR="$(find "${ANDROID_HOME}/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+
+          if [[ -n "${ANDROID_KEYSTORE_B64}" ]]; then
+            echo "ANDROID_KEYSTORE_B64 is set — building & signing release APKs (arm64-v8a, x86_64, universal)..."
+            (
+              cd android
+              chmod +x gradlew
+              ./gradlew assembleProdRelease \
+                -Pmicroduck.applicationId=org.microduck.companion \
+                -Pmicroduck.defaultWalkMode=false \
+                -Pmicroduck.abiSplits=true \
+                --stacktrace
+            )
+            KEYSTORE_FILE="${RUNNER_TEMP}/microduck-release.keystore"
+            trap 'rm -f "${KEYSTORE_FILE}"' EXIT
+            printf '%s' "${ANDROID_KEYSTORE_B64}" | base64 --decode > "${KEYSTORE_FILE}"
+
+            for ABI in arm64-v8a x86_64 universal; do
+              SRC_APK="$(find android/app/build/outputs/apk/prod/release -name "*${ABI}*.apk" | head -n 1)"
+              if [[ -z "${SRC_APK}" || ! -f "${SRC_APK}" ]]; then
+                echo "ERROR: Release APK for ABI '${ABI}' not found!" >&2
+                exit 1
+              fi
+              ALIGNED_APK="${RUNNER_TEMP}/microduck-${ABI}-aligned.apk"
+              OUT_APK="release-artifacts/Microduck-Android-${RELEASE_TAG}-${ABI}.apk"
+              "${BUILD_TOOLS_DIR}/zipalign" -f -p 4 "${SRC_APK}" "${ALIGNED_APK}"
+              "${BUILD_TOOLS_DIR}/apksigner" sign \
+                --ks "${KEYSTORE_FILE}" \
+                --ks-pass "pass:${ANDROID_KEYSTORE_PASSWORD}" \
+                --ks-key-alias "${ANDROID_KEY_ALIAS}" \
+                --key-pass "pass:${ANDROID_KEY_PASSWORD}" \
+                --out "${OUT_APK}" \
+                "${ALIGNED_APK}"
+              "${BUILD_TOOLS_DIR}/apksigner" verify --verbose "${OUT_APK}"
+              echo "Signed release APK ready: ${OUT_APK}"
+            done
+          else
+            echo "ANDROID_KEYSTORE_B64 not set — building immediately installable APKs (arm64-v8a, x86_64, universal)..."
+            (
+              cd android
+              chmod +x gradlew
+              ./gradlew assembleProdDebug \
+                -Pmicroduck.applicationId=org.microduck.companion \
+                -Pmicroduck.defaultWalkMode=false \
+                -Pmicroduck.abiSplits=true \
+                --stacktrace
+            )
+            for ABI in arm64-v8a x86_64 universal; do
+              SRC_APK="$(find android/app/build/outputs/apk/prod/debug -name "*${ABI}*.apk" | head -n 1)"
+              if [[ -z "${SRC_APK}" || ! -f "${SRC_APK}" ]]; then
+                echo "ERROR: Debug APK for ABI '${ABI}' not found!" >&2
+                exit 1
+              fi
+              OUT_APK="release-artifacts/Microduck-Android-${RELEASE_TAG}-${ABI}.apk"
+              cp "${SRC_APK}" "${OUT_APK}"
+              "${BUILD_TOOLS_DIR}/apksigner" verify --verbose "${OUT_APK}"
+              echo "Installable APK ready: ${OUT_APK}"
+            done
+          fi
+          ls -lh release-artifacts/Microduck-Android-*.apk
+
+      - name: Package Windows Portable ZIP (x64 Intel/AMD + ARM64, with bundled audio bridge)
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          python - <<'PY'
+          import os
+          import pathlib
+          import zipfile
+
+          tag = os.environ["RELEASE_TAG"]
+          root = pathlib.Path(".").resolve()
+          out_dir = root / "release-artifacts"
+          out_dir.mkdir(parents=True, exist_ok=True)
+          zip_path = out_dir / f"Microduck-Windows-x64-ARM64-{tag}.zip"
+
+          bridge_bin = root / "duck-audio-bridge-rs" / "duck-audio-bridge-aarch64"
+          if not bridge_bin.is_file() or bridge_bin.stat().st_size == 0:
+              raise SystemExit("ERROR: duck-audio-bridge-rs/duck-audio-bridge-aarch64 missing before ZIP packaging!")
+
+          include_dirs = ["windows", "shared"]
+          include_files = [
+              "Start-Microduck.cmd",
+              "README.md",
+              "LICENSE",
+              "NOTICE",
+              "docs/USER_GUIDE.md",
+              "docs/TROUBLESHOOTING.md",
+              "docs/3D_PRINT_TOYS_AND_SPEECH_PLAY.md",
+              "tools/generate_3d_toys_scad.py",
+              "duck-audio-bridge-rs/duck-audio-bridge-aarch64",
+          ]
+          skip_dirs = {"__pycache__", ".venv", ".pytest_cache", "build", "dist", "recordings", "captures"}
+          skip_exts = {".pyc", ".pyo", ".db", ".sqlite", ".sqlite3", ".dpapi", ".mduck", ".log", ".env"}
+
+          count = 0
+          with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+              for rel_file in include_files:
+                  src = root / rel_file
+                  if not src.is_file():
+                      raise SystemExit(f"ERROR: Required release file missing: {rel_file}")
+                  zf.write(src, f"Microduck-Windows-{tag}/{rel_file}")
+                  count += 1
+              for rel_dir in include_dirs:
+                  base = root / rel_dir
+                  if not base.is_dir():
+                      continue
+                  for p in sorted(base.rglob("*")):
+                      if not p.is_file():
+                          continue
+                      rel_parts = p.relative_to(root).parts
+                      if any(part in skip_dirs for part in rel_parts):
+                          continue
+                      if p.suffix.lower() in skip_exts or p.name.startswith(".env"):
+                          continue
+                      zf.write(p, f"Microduck-Windows-{tag}/{p.relative_to(root).as_posix()}")
+                      count += 1
+          print(f"Packaged {count} files into {zip_path.name} ({zip_path.stat().st_size} bytes)")
+          PY
+
+      - name: Generate SHA256SUMS.txt
+        working-directory: release-artifacts
+        run: |
+          sha256sum Microduck-Android-*.apk Microduck-Windows-*.zip duck-audio-bridge-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload workflow build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: microduck-release-${{ steps.version.outputs.tag }}
+          path: |
+            release-artifacts/Microduck-Android-*.apk
+            release-artifacts/Microduck-Windows-*.zip
+            release-artifacts/duck-audio-bridge-*
+            release-artifacts/SHA256SUMS.txt
+          retention-days: 30
+
+      - name: Create GitHub Release
+        if: steps.version.outputs.should_release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Microduck Companion ${{ steps.version.outputs.tag }}
+          generate_release_notes: true
+          body: |
+            ## Downloads / Sofort-Downloads (${{ steps.version.outputs.tag }})
+
+            > 🌍 **5 Languages built-in:** 🇩🇪 Deutsch · 🇬🇧 English · 🇫🇷 Français · 🇪🇸 Español · 🇨🇳 简体中文 (selectable on Step 0 of First-Run Setup!)
+
+            | Platform & Architecture | File | Recommended For |
+            |---|---|---|
+            | **Android ARM64 (`arm64-v8a`)** | `Microduck-Android-${{ steps.version.outputs.tag }}-arm64-v8a.apk` | **Recommended for 99% of Android smartphones** (Pixel, Samsung, Xiaomi, OnePlus, etc.) — compact & fast |
+            | **Android x86_64** | `Microduck-Android-${{ steps.version.outputs.tag }}-x86_64.apk` | **x86_64 Chromebooks, Intel/AMD Android tablets & Android Studio x86_64 emulators** |
+            | **Android Universal** | `Microduck-Android-${{ steps.version.outputs.tag }}-universal.apk` | Contains ARM64 + x86_64 — choose this if unsure of your device CPU |
+            | **Windows x64 (`x86_64`) & ARM64** | `Microduck-Windows-x64-ARM64-${{ steps.version.outputs.tag }}.zip` | **All Windows 10/11 PCs** (Intel/AMD x64 & Snapdragon/ARM64) — unzip & double-click `Start-Microduck.cmd` |
+            | **Linux Audio Bridge (Standalone)** | `duck-audio-bridge-linux-aarch64-${{ steps.version.outputs.tag }}` & `duck-audio-bridge-linux-x86_64-${{ steps.version.outputs.tag }}` | Optional standalone static musl binaries (already bundled inside the Android APKs and Windows ZIP!) |
+            | **Verification** | `SHA256SUMS.txt` | SHA-256 checksums for all artifacts |
+
+            ---
+
+            ### Schnellstart (Deutsch) / Quickstart (English)
+            - **Android:** Lade `Microduck-Android-${{ steps.version.outputs.tag }}-arm64-v8a.apk` (oder `-x86_64.apk`) direkt am Smartphone herunter, tippe die Datei an, erlaube einmalig *„Aus dieser Quelle installieren“* und folge dem 5-sprachigen Einrichtungsassistenten (WLAN-Suche, QR-Code, 1-Klick-Enten-Audio & optionaler lokaler Modell-Download nach Freigabe).
+            - **Windows (x64 Intel/AMD & ARM64):** Entpacke `Microduck-Windows-x64-ARM64-${{ steps.version.outputs.tag }}.zip` und doppelklicke **`Start-Microduck.cmd`** — beim ersten Start werden alle Pakete automatisch in `.venv` eingerichtet und das Cockpit öffnet sich direkt im Browser.
+          files: |
+            release-artifacts/Microduck-Android-*.apk
+            release-artifacts/Microduck-Windows-*.zip
+            release-artifacts/duck-audio-bridge-*
+            release-artifacts/SHA256SUMS.txt

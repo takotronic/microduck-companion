@@ -1,0 +1,62 @@
+# Secrets, credentials & private data
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+*.crt
+*.dpapi
+*.mduck
+certs/
+private/
+recordings/
+captures/
+local-models/
+Referenz/
+
+# ML models & large binaries
+*.litertlm
+*.task
+*.onnx
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.exe
+*.apk
+*.aab
+*.zip
+*.tar.gz
+*.wav
+*.pcm
+duck-audio-bridge-rs/duck-audio-bridge-aarch64
+android/app/src/main/assets/*.onnx
+android/app/src/main/assets/duck-audio-bridge-aarch64
+windows/microduck/assets/duck-audio-bridge-aarch64
+tools/bin/
+
+# Databases & logs
+*.db
+*.sqlite*
+*.log
+
+# Build outputs & caches
+# Generated i18n assets (copied automatically from shared/i18n/ by Gradle)
+android/app/src/main/assets/i18n/
+dist/
+**/local.properties
+**/.gradle/
+**/.kotlin/
+**/build/
+**/target/
+**/.venv/
+**/__pycache__/
+*.py[cod]
+**/.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

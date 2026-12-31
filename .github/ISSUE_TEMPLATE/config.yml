@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Policy & Private Reporting
+    url: https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability
+    about: Please use this repository's Security tab (Private Vulnerability Reporting) instead of opening a public issue.
+  - name: Pollen Robotics Microduck Upstream
+    url: https://github.com/pollen-robotics/microduck
+    about: Robot firmware, robotd, and hardware issues belong on Pollen Robotics' upstream repository.

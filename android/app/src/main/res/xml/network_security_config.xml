@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Allow cleartext at OS level so local LAN AI servers (http://192.168.x.x:11434/v1,
+         Ollama, LM Studio, llama.cpp, RTX Spark) and the app-owned 127.0.0.1 WebRTC
+         loopback proxy are reachable. ProviderEndpointGuard strictly enforces HTTPS/WSS
+         for all cloud providers and rejects plain HTTP to any public/non-LAN host. -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

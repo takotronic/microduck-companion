@@ -1,0 +1,136 @@
+name: Microduck CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  android-jvm-tests:
+    name: Android JVM Tests (Linux x86_64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run Android JVM unit tests (prodDebug)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew testProdDebugUnitTest --stacktrace
+
+  python-core-tests-linux:
+    name: Python Core Tests (Linux x86_64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r windows/requirements.txt || pip install cryptography paramiko pillow numpy
+      - name: Run Windows companion core tests
+        working-directory: windows
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Run reference Python audio-bridge tests
+        working-directory: duck-audio-bridge
+        run: python -m unittest discover -s . -p "test_*.py" -v
+
+  python-core-tests-windows-x64:
+    name: Windows Companion Tests (Windows x64 / x86_64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: 'x64'
+      - name: Install Windows x64 Python dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r windows/requirements.txt
+          if ($LASTEXITCODE -ne 0) { pip install cryptography paramiko zeroconf pillow numpy }
+      - name: Verify Windows x64 architecture and run full test suite
+        shell: pwsh
+        working-directory: windows
+        run: |
+          python -c "import platform; print('Python arch:', platform.machine(), platform.architecture())"
+          python -m unittest discover -s tests -p "test_*.py" -v
+
+  rust-audio-bridge:
+    name: Rust Audio Bridge (aarch64 + x86_64 musl)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-musl,x86_64-unknown-linux-musl
+      - name: Check Rust workspace compilation
+        run: cargo check --manifest-path duck-audio-bridge-rs/Cargo.toml
+      - name: Run Rust crypto & Noise NNpsk0 self-test
+        run: cargo run --manifest-path duck-audio-bridge-rs/Cargo.toml -- --self-test
+      - name: Cross-compile static ARM64 & x86_64 musl binaries
+        run: |
+          rustup component add llvm-tools-preview
+          RUST_LLD_BIN="$(find "$(rustc --print sysroot)" -name 'rust-lld' -type f | head -n 1)"
+          if [[ -z "${RUST_LLD_BIN}" ]]; then
+            echo "ERROR: rust-lld not found in rustc sysroot!" >&2
+            exit 1
+          fi
+          export PATH="$(dirname "${RUST_LLD_BIN}"):${PATH}"
+          echo "Using rust-lld at: ${RUST_LLD_BIN}"
+          RUSTFLAGS="-C linker=rust-lld" cargo build --manifest-path duck-audio-bridge-rs/Cargo.toml --release --target aarch64-unknown-linux-musl
+          RUSTFLAGS="-C linker=rust-lld" cargo build --manifest-path duck-audio-bridge-rs/Cargo.toml --release --target x86_64-unknown-linux-musl
+
+  oss-security-and-i18n-audit:
+    name: Strict OSS Security, PII & 5-Language i18n Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run strict OSS security, PII, hygiene, and 5-language i18n parity audit
+        run: python tools/oss_security_audit.py --target . --respect-gitignore --strict-pii
+      - name: Verify no absolute local user paths or leaked secrets via generic patterns
+        run: |
+          python -c "
+          import pathlib, re, sys
+          patterns = [
+              re.compile(r'[A-Za-z]:\\\\Users\\\\[A-Za-z0-9._-]+\\\\'),
+              re.compile(r'md1:[0-9a-fA-F]{64}'),
+              re.compile(r'AIza[0-9A-Za-z_-]{35}'),
+              re.compile(r'ghp_[0-9A-Za-z]{36}'),
+          ]
+          skip_dirs = {'.git', 'build', 'target', '.gradle', '__pycache__', 'dist', 'private', 'Referenz'}
+          hits = []
+          for p in pathlib.Path('.').rglob('*'):
+              if any(part in skip_dirs for part in p.parts) or not p.is_file():
+                  continue
+              if p.name in {'oss_security_audit.py', 'ci.yml'}:
+                  continue
+              try:
+                  text = p.read_text(encoding='utf-8')
+              except Exception:
+                  continue
+              for pat in patterns:
+                  for m in pat.finditer(text):
+                      snippet = m.group(0)
+                      if '0000000000000000' in snippet or 'test' in snippet.lower() or '<user>' in snippet.lower():
+                          continue
+                      hits.append(f'{p}: matched {pat.pattern}')
+          if hits:
+              print('Generic leak scan failed:\n' + '\n'.join(hits))
+              sys.exit(1)
+          print('Generic leak scan passed cleanly.')
+          "

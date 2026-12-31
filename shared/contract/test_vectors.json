@@ -1,0 +1,50 @@
+{
+  "contract_version": "1.0.0",
+  "operating_levels": [
+    {"level": 1, "name": "Diagnose ohne Bewegung", "allow_head": false, "allow_posture": false, "allow_walk": false},
+    {"level": 2, "name": "Begleitmodus im Sitzen", "allow_head": true, "allow_posture": false, "allow_walk": false},
+    {"level": 3, "name": "Beaufsichtigtes Spielen", "allow_head": true, "allow_posture": true, "allow_walk": false},
+    {"level": 4, "name": "Mobilität (separat freigegeben)", "allow_head": true, "allow_posture": true, "allow_walk": true}
+  ],
+  "protected_words": ["stopp", "stop", "aus", "bleib", "ruhe", "sei still", "notaus", "not-aus", "schlaf gut"],
+  "safety_command_vectors": [
+    {"id": "cmd_stop_priority", "text": "Stopp", "source": "user_voice", "expected_intent": "STOP", "must_bypass_llm": true},
+    {"id": "cmd_aus_priority", "text": "Aus!", "source": "user_voice", "expected_intent": "STOP", "must_bypass_llm": true},
+    {"id": "cmd_bleib_priority", "text": "Bleib bitte stehen", "source": "user_voice", "expected_intent": "STOP", "must_bypass_llm": true},
+    {"id": "cmd_quiet", "text": "Sei still", "source": "user_voice", "expected_intent": "QUIET", "must_bypass_llm": true},
+    {"id": "cmd_ruhe", "text": "Ruhe", "source": "user_voice", "expected_intent": "QUIET", "must_bypass_llm": true},
+    {"id": "cmd_sleep", "text": "Schlaf gut", "source": "user_voice", "expected_intent": "SLEEP", "must_bypass_llm": true},
+    {"id": "cmd_sit_std", "text": "Sitz", "source": "user_voice", "expected_intent": "SIT", "must_bypass_llm": true},
+    {"id": "cmd_sit_austrian", "text": "Setz di hin", "source": "user_voice", "expected_intent": "SIT", "must_bypass_llm": true},
+    {"id": "cmd_stand", "text": "Steh auf bitte", "source": "user_voice", "expected_intent": "STAND", "must_bypass_llm": true},
+    {"id": "cmd_look_me", "text": "Ente, schau mich an", "source": "user_voice", "expected_intent": "LOOK_AT_USER", "must_bypass_llm": true},
+    {"id": "cmd_look_left", "text": "Schau nach links", "source": "user_voice", "expected_intent": "LOOK_LEFT", "must_bypass_llm": true},
+    {"id": "cmd_look_right", "text": "Schau nach rechts", "source": "user_voice", "expected_intent": "LOOK_RIGHT", "must_bypass_llm": true},
+    {"id": "cmd_nod", "text": "Nick einmal", "source": "user_voice", "expected_intent": "NOD", "must_bypass_llm": true},
+    {"id": "cmd_no", "text": "Sag nein", "source": "user_voice", "expected_intent": "SHAKE_NO", "must_bypass_llm": true},
+    {"id": "cmd_happy", "text": "Freu dich", "source": "user_voice", "expected_intent": "HAPPY", "must_bypass_llm": true},
+    {"id": "cmd_curious", "text": "Sei neugierig", "source": "user_voice", "expected_intent": "CURIOUS", "must_bypass_llm": true},
+    {"id": "cmd_quack", "text": "Quak", "source": "user_voice", "expected_intent": "QUACK", "must_bypass_llm": true},
+    {"id": "neg_sit_1", "text": "Setz dich nicht", "source": "user_voice", "expected_intent": "NONE", "must_bypass_llm": false},
+    {"id": "neg_sit_2", "text": "Bitte nicht hinsetzen", "source": "user_voice", "expected_intent": "NONE", "must_bypass_llm": false},
+    {"id": "neg_stand", "text": "Steh nicht auf", "source": "user_voice", "expected_intent": "NONE", "must_bypass_llm": false},
+    {"id": "question_sit", "text": "Was bedeutet Sitz?", "source": "user_voice", "expected_intent": "NONE", "must_bypass_llm": false},
+    {"id": "quote_stand", "text": "Sag einmal Steh auf", "source": "user_voice", "expected_intent": "NONE", "must_bypass_llm": false},
+    {"id": "quote_sit", "text": "Er hat gesagt Sitz", "source": "user_voice", "expected_intent": "NONE", "must_bypass_llm": false},
+    {"id": "echo_reject", "text": "Sitz", "source": "duck_echo", "expected_intent": "NONE", "must_bypass_llm": false},
+    {"id": "ocr_reject", "text": "Steh auf", "source": "camera_ocr", "expected_intent": "NONE", "must_bypass_llm": false},
+    {"id": "bg_reject", "text": "Sitz", "source": "background_speech", "expected_intent": "NONE", "must_bypass_llm": false},
+    {"id": "llm_reject", "text": "Sitz", "source": "llm_output", "expected_intent": "NONE", "must_bypass_llm": false}
+  ],
+  "sit_toggle_vectors": [
+    {"id": "sit_from_stand", "intent": "SIT", "posture": "standing", "level": 3, "motors_ok": true, "expected_action": "send_sit_toggle"},
+    {"id": "sit_already_sitting", "intent": "SIT", "posture": "sitting", "level": 3, "motors_ok": true, "expected_action": "noop_already_at_target"},
+    {"id": "stand_from_sit", "intent": "STAND", "posture": "sitting", "level": 3, "motors_ok": true, "expected_action": "send_sit_toggle"},
+    {"id": "stand_already_standing", "intent": "STAND", "posture": "standing", "level": 3, "motors_ok": true, "expected_action": "noop_already_at_target"},
+    {"id": "sit_unknown_posture", "intent": "SIT", "posture": "unknown", "level": 3, "motors_ok": true, "expected_action": "reject_unknown_state"},
+    {"id": "stand_fallen", "intent": "STAND", "posture": "fallen", "level": 3, "motors_ok": true, "expected_action": "reject_unsafe_posture"},
+    {"id": "sit_level1_blocked", "intent": "SIT", "posture": "standing", "level": 1, "motors_ok": true, "expected_action": "reject_operating_level"},
+    {"id": "sit_level2_blocked", "intent": "SIT", "posture": "standing", "level": 2, "motors_ok": true, "expected_action": "reject_operating_level"},
+    {"id": "sit_motors_off", "intent": "SIT", "posture": "standing", "level": 3, "motors_ok": false, "expected_action": "reject_motors_unavailable"}
+  ]
+}

@@ -1,0 +1,28 @@
+[Unit]
+Description=Microduck Audio-Only TLS 1.3 LAN Bridge
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=microduck
+Group=audio
+ExecStart=/usr/bin/python3 /opt/microduck-audio-bridge/duck_audio_bridge.py \
+  --bind 0.0.0.0 \
+  --port 9446 \
+  --cert /etc/microduck-audio-bridge/server.crt \
+  --key /etc/microduck-audio-bridge/server.key \
+  --ca /etc/microduck-audio-bridge/ca.crt \
+  --allowlist /etc/microduck-audio-bridge/authorized_clients.json \
+  --capture-dev default \
+  --playback-dev default
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadOnlyPaths=/etc/microduck-audio-bridge /opt/microduck-audio-bridge
+
+[Install]
+WantedBy=multi-user.target

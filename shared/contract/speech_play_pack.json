@@ -1,0 +1,412 @@
+{
+  "schema_version": 1,
+  "pack_id": "microduck-speech-play-v4",
+  "version": "4.0.0",
+  "hsv_scale": "opencv_h0_179_sv0_255",
+  "disclaimer": {
+    "de": "Experimentelles Modul für spielerische Kommunikation und 3D-Spielzeuge. Dieses Modul ist KEIN zertifiziertes Medizin- oder Therapiegerät und ersetzt weder logopädische noch ärztliche Beratung.",
+    "en": "Experimental playful communication and 3D-toy module. This module is NOT a certified medical or therapeutic device and does not replace speech therapy or clinical advice.",
+    "fr": "Module expérimental de communication ludique et de jouets 3D. Ce module n'est PAS un dispositif médical ou thérapeutique certifié et ne remplace pas un suivi orthophonique ou médical.",
+    "es": "Módulo experimental de comunicación lúdica y juguetes 3D. Este módulo NO es un dispositivo médico ni terapéutico certificado y no sustituye la atención logopédica ni médica.",
+    "zh": "本模块为实验性趣味交流与 3D 玩具互动功能，并非经认证的医疗或康复治疗设备，不能替代言语治疗或专业医疗建议。"
+  },
+  "printable_toys": [
+    {
+      "id": "red_cube",
+      "scad_file": "red_cube.scad",
+      "i18n_key": "speech_play.toy_red_cube",
+      "dimensions_mm": {
+        "base_mm": 45.0,
+        "width_mm": 45.0,
+        "depth_mm": 45.0,
+        "height_mm": 45.0,
+        "chamfer_mm": 4.0,
+        "symbol_relief_mm": 1.6
+      },
+      "ams_filaments": {
+        "slot_1_body": "Bambu PLA Matte Scarlet Red (#DE4343)",
+        "slot_2_symbol": "Bambu PLA Matte Ivory White (#FFFFFF)",
+        "finish": "matte"
+      },
+      "hsv_detection": {
+        "h_min": 0,
+        "h_max": 10,
+        "h_wrap_min": 170,
+        "h_wrap_max": 179,
+        "s_min": 115,
+        "v_min": 70
+      },
+      "embossed_symbol": {
+        "id": "square",
+        "description": "High-contrast centered hollow square frame with inner dot on top face"
+      },
+      "names": {
+        "de": "Roter Würfel",
+        "en": "Red Cube",
+        "fr": "Cube rouge",
+        "es": "Cubo rojo",
+        "zh": "红色方块"
+      }
+    },
+    {
+      "id": "blue_cup",
+      "scad_file": "blue_cup.scad",
+      "i18n_key": "speech_play.toy_blue_cup",
+      "dimensions_mm": {
+        "base_mm": 45.0,
+        "outer_diameter_mm": 45.0,
+        "top_diameter_mm": 50.0,
+        "height_mm": 46.0,
+        "wall_mm": 4.2,
+        "chamfer_mm": 3.0,
+        "symbol_relief_mm": 1.6
+      },
+      "ams_filaments": {
+        "slot_1_body": "Bambu PLA Matte Marine Blue (#0078BF)",
+        "slot_2_symbol": "Bambu PLA Matte Ivory White (#FFFFFF)",
+        "finish": "matte"
+      },
+      "hsv_detection": {
+        "h_min": 96,
+        "h_max": 126,
+        "s_min": 105,
+        "v_min": 65
+      },
+      "embossed_symbol": {
+        "id": "droplet_band",
+        "description": "High-contrast contrast rim band plus raised droplet emblem on the inner floor and side"
+      },
+      "names": {
+        "de": "Blauer Becher",
+        "en": "Blue Cup",
+        "fr": "Gobelet bleu",
+        "es": "Vaso azul",
+        "zh": "蓝色小杯"
+      }
+    },
+    {
+      "id": "yellow_star",
+      "scad_file": "yellow_star.scad",
+      "i18n_key": "speech_play.toy_yellow_star",
+      "dimensions_mm": {
+        "base_mm": 45.0,
+        "outer_diameter_mm": 48.0,
+        "inner_diameter_mm": 25.0,
+        "height_mm": 24.0,
+        "chamfer_mm": 3.5,
+        "symbol_relief_mm": 1.6
+      },
+      "ams_filaments": {
+        "slot_1_body": "Bambu PLA Matte Lemon Yellow (#F7D959)",
+        "slot_2_symbol": "Bambu PLA Matte Charcoal (#2B2B2B)",
+        "finish": "matte"
+      },
+      "hsv_detection": {
+        "h_min": 18,
+        "h_max": 36,
+        "s_min": 100,
+        "v_min": 110
+      },
+      "embossed_symbol": {
+        "id": "star",
+        "description": "High-contrast charcoal 5-point inner star embossed on the top face"
+      },
+      "names": {
+        "de": "Gelber Stern",
+        "en": "Yellow Star",
+        "fr": "Étoile jaune",
+        "es": "Estrella amarilla",
+        "zh": "黄色星星"
+      }
+    },
+    {
+      "id": "green_ring",
+      "scad_file": "green_ring.scad",
+      "i18n_key": "speech_play.toy_green_ring",
+      "dimensions_mm": {
+        "base_mm": 45.0,
+        "outer_diameter_mm": 45.0,
+        "inner_diameter_mm": 21.0,
+        "height_mm": 20.0,
+        "chamfer_mm": 3.5,
+        "symbol_relief_mm": 1.6
+      },
+      "ams_filaments": {
+        "slot_1_body": "Bambu PLA Matte Grass Green (#61C680)",
+        "slot_2_symbol": "Bambu PLA Matte Ivory White (#FFFFFF)",
+        "finish": "matte"
+      },
+      "hsv_detection": {
+        "h_min": 44,
+        "h_max": 86,
+        "s_min": 85,
+        "v_min": 65
+      },
+      "embossed_symbol": {
+        "id": "ring",
+        "description": "High-contrast white circular ridge and four cardinal dots embossed around the top rim"
+      },
+      "names": {
+        "de": "Grüner Ring",
+        "en": "Green Ring",
+        "fr": "Anneau vert",
+        "es": "Anillo verde",
+        "zh": "绿色圆环"
+      }
+    }
+  ],
+  "activities": [
+    {
+      "id": "vocab_explorer",
+      "i18n_key": "speech_play.game_vocab",
+      "walk_required": false,
+      "recommended_toys": [
+        "red_cube",
+        "blue_cup",
+        "yellow_star",
+        "green_ring"
+      ],
+      "title": {
+        "de": "Wortschatz-Entdecker",
+        "en": "Vocabulary Explorer",
+        "fr": "Explorateur de vocabulaire",
+        "es": "Explorador de vocabulario",
+        "zh": "词汇探索"
+      },
+      "description": {
+        "de": "Zeige ein 3D-Spielzeug, benenne Farbe und Form gemeinsam mit der Ente und finde passende Alltagswörter.",
+        "en": "Show a 3D toy, name its color and shape together with the duck, and brainstorm matching everyday words.",
+        "fr": "Montrez un jouet 3D, nommez sa couleur et sa forme avec le canard et trouvez des mots du quotidien associés.",
+        "es": "Muestra un juguete 3D, nombra su color y forma junto con el pato y busca palabras cotidianas relacionadas.",
+        "zh": "展示一个 3D 玩具，和小鸭一起说出它的颜色与形状，并联想相关的日常词汇。"
+      },
+      "prompts": {
+        "de": [
+          "Zeig mir den roten Würfel! Welche Dinge in der Küche sind auch rot?",
+          "Heb den blauen Becher hoch – was trinkst du am liebsten aus einem Becher?",
+          "Wo ist der gelbe Stern? Wie fühlt sich der Stern in deiner Hand an?",
+          "Finde den grünen Ring! Durch welche Dinge kann man hindurchschauen?"
+        ],
+        "en": [
+          "Show me the red cube! What things in the kitchen are also red?",
+          "Hold up the blue cup — what is your favorite drink to pour into a cup?",
+          "Where is the yellow star? How does the star feel in your hand?",
+          "Find the green ring! What everyday objects have a hole you can peek through?"
+        ],
+        "fr": [
+          "Montre-moi le cube rouge ! Quels objets dans la cuisine sont aussi rouges ?",
+          "Lève le gobelet bleu — quelle est ta boisson préférée dans un gobelet ?",
+          "Où est l'étoile jaune ? Comment l'étoile est-elle au toucher ?",
+          "Trouve l'anneau vert ! À travers quels objets peut-on regarder ?"
+        ],
+        "es": [
+          "¡Muéstrame el cubo rojo! ¿Qué cosas en la cocina también son rojas?",
+          "Levanta el vaso azul: ¿cuál es tu bebida favorita en un vaso?",
+          "¿Dónde está la estrella amarilla? ¿Cómo se siente la estrella en tu mano?",
+          "¡Encuentra el anillo verde! ¿A través de qué objetos puedes mirar?"
+        ],
+        "zh": [
+          "把红色方块拿给我看看！厨房里还有哪些东西也是红色的？",
+          "举起蓝色小杯——你最喜欢用杯子喝什么呢？",
+          "黄色星星在哪里？它拿在手里摸起来是什么感觉？",
+          "找出绿色圆环！生活里还有哪些中间有洞的东西？"
+        ]
+      },
+      "robot_reactions": {
+        "on_start": "chirp",
+        "on_prompt": "head_tilt",
+        "on_match": "nod",
+        "on_praise": "happy"
+      }
+    },
+    {
+      "id": "verbal_instructions",
+      "i18n_key": "speech_play.game_follow_instruction",
+      "walk_required": false,
+      "recommended_toys": [
+        "red_cube",
+        "blue_cup",
+        "yellow_star",
+        "green_ring"
+      ],
+      "title": {
+        "de": "Anweisung befolgen",
+        "en": "Follow the Instruction",
+        "fr": "Suivre la consigne",
+        "es": "Sigue la instrucción",
+        "zh": "听指令做动作"
+      },
+      "description": {
+        "de": "Kleine, klare Ein- und Zweischritt-Aufgaben rund um Lagewörter wie neben, auf, vor und in.",
+        "en": "Short, clear one- and two-step spatial challenges using words like next to, on top of, in front of, and inside.",
+        "fr": "Petits défis clairs en une ou deux étapes autour des repères spatiaux : à côté, sur, devant et dans.",
+        "es": "Retos breves y claros de uno o dos pasos usando palabras de posición como junto a, encima, delante y dentro.",
+        "zh": "围绕“旁边、上面、前面、里面”等方位词展开的清晰一步或两步小任务。"
+      },
+      "prompts": {
+        "de": [
+          "Stell den roten Würfel direkt neben den blauen Becher.",
+          "Leg den gelben Stern vorsichtig oben auf den roten Würfel.",
+          "Schieb den grünen Ring nach links und tippe einmal auf den blauen Becher.",
+          "Halte zuerst den gelben Stern hoch und stell ihn dann vor den grünen Ring."
+        ],
+        "en": [
+          "Place the red cube right next to the blue cup.",
+          "Balance the yellow star gently on top of the red cube.",
+          "Slide the green ring to the left and tap the blue cup once.",
+          "Hold up the yellow star first, then set it in front of the green ring."
+        ],
+        "fr": [
+          "Place le cube rouge juste à côté du gobelet bleu.",
+          "Pose doucement l'étoile jaune sur le cube rouge.",
+          "Glisse l'anneau vert vers la gauche et tape une fois sur le gobelet bleu.",
+          "Lève d'abord l'étoile jaune, puis pose-la devant l'anneau vert."
+        ],
+        "es": [
+          "Coloca el cubo rojo justo al lado del vaso azul.",
+          "Pon suavemente la estrella amarilla encima del cubo rojo.",
+          "Desliza el anillo verde hacia la izquierda y da un toque al vaso azul.",
+          "Levanta primero la estrella amarilla y luego colócala delante del anillo verde."
+        ],
+        "zh": [
+          "请把红色方块放到蓝色小杯的旁边。",
+          "请把黄色星星轻轻放在红色方块的上面。",
+          "把绿色圆环往左边推一推，再轻敲一下蓝色小杯。",
+          "先举起黄色星星，然后再把它放在绿色圆环的前面。"
+        ]
+      },
+      "robot_reactions": {
+        "on_start": "nod",
+        "on_prompt": "head_tilt",
+        "on_match": "chirp",
+        "on_praise": "happy"
+      }
+    },
+    {
+      "id": "story_starter",
+      "i18n_key": "speech_play.game_story",
+      "walk_required": false,
+      "recommended_toys": [
+        "red_cube",
+        "blue_cup",
+        "yellow_star",
+        "green_ring"
+      ],
+      "title": {
+        "de": "Geschichten-Starter",
+        "en": "Story Starter",
+        "fr": "Lanceur d'histoires",
+        "es": "Inicio de historias",
+        "zh": "故事接龙"
+      },
+      "description": {
+        "de": "Erfindet reihum lustige Mini-Geschichten, bei denen die 3D-Spielzeuge zu Requisiten werden.",
+        "en": "Take turns inventing fun mini-stories where the 3D toys become magical props on the table.",
+        "fr": "Inventez à tour de rôle de courtes histoires amusantes où les jouets 3D deviennent des accessoires magiques.",
+        "es": "Inventen por turnos minihistorias divertidas donde los juguetes 3D se convierten en objetos mágicos.",
+        "zh": "轮流编织有趣的迷你小故事，让桌上的 3D 玩具变身奇妙道具。"
+      },
+      "prompts": {
+        "de": [
+          "Der gelbe Stern ist vom Himmel auf unseren Tisch gefallen – wohin reist er zuerst?",
+          "Der rote Würfel ist eine geheimnisvolle Schatzkiste. Was versteckt sich darin?",
+          "Der blaue Becher ist ein kleines Boot auf einem Teich. Wer steigt mit ein?",
+          "Durch den grünen Ring führt ein magisches Tor! Was entdeckst du auf der anderen Seite?"
+        ],
+        "en": [
+          "The yellow star fell from the sky onto our table — where does it travel first?",
+          "The red cube is a mysterious treasure box. What surprise is hiding inside?",
+          "The blue cup is a tiny boat sailing on a pond. Who climbs aboard?",
+          "The green ring is a magical portal! What do you discover on the other side?"
+        ],
+        "fr": [
+          "L'étoile jaune est tombée du ciel sur notre table — où voyage-t-elle en premier ?",
+          "Le cube rouge est un coffre au trésor mystérieux. Quelle surprise s'y cache ?",
+          "Le gobelet bleu est un petit bateau sur un étang. Qui monte à bord ?",
+          "L'anneau vert est un portail magique ! Que découvres-tu de l'autre côté ?"
+        ],
+        "es": [
+          "La estrella amarilla cayó del cielo sobre nuestra mesa: ¿a dónde viaja primero?",
+          "El cubo rojo es un cofre del tesoro misterioso. ¿Qué sorpresa se esconde dentro?",
+          "El vaso azul es un barquito navegando en un estanque. ¿Quién sube a bordo?",
+          "¡El anillo verde es un portal mágico! ¿Qué descubres al otro lado?"
+        ],
+        "zh": [
+          "黄色星星从天上掉到了我们的桌子上——它第一站要去哪里冒险呢？",
+          "红色方块变成了一个神秘宝箱，里面藏着什么惊喜？",
+          "蓝色小杯是一艘池塘上的小船，谁会第一个跳上船？",
+          "绿色圆环是一扇魔法传送门！透过它你能看到什么奇妙世界？"
+        ]
+      },
+      "robot_reactions": {
+        "on_start": "chirp",
+        "on_prompt": "head_tilt",
+        "on_match": "nod",
+        "on_praise": "happy"
+      }
+    },
+    {
+      "id": "memory_3d",
+      "i18n_key": "speech_play.game_memory_3d",
+      "walk_required": false,
+      "recommended_toys": [
+        "red_cube",
+        "blue_cup",
+        "yellow_star",
+        "green_ring"
+      ],
+      "title": {
+        "de": "3D-Spielzeug-Memory",
+        "en": "3D Toy Memory",
+        "fr": "Mémoire des jouets 3D",
+        "es": "Memoria de juguetes 3D",
+        "zh": "3D 玩具记忆"
+      },
+      "description": {
+        "de": "Stelle 3 oder 4 Spielzeuge auf, merke dir ihre Reihenfolge und rate gemeinsam mit der Ente, was sich geändert hat.",
+        "en": "Line up 3 or 4 toys, remember their order, and guess together with the duck what moved or disappeared.",
+        "fr": "Alignez 3 ou 4 jouets, mémorisez leur ordre et devinez avec le canard lequel a bougé ou disparu.",
+        "es": "Alinea 3 o 4 juguetes, recuerda su orden y adivina junto con el pato cuál cambió de sitio o desapareció.",
+        "zh": "排好 3 到 4 个玩具，记住它们的顺序，和小鸭一起猜猜哪个移动了或不见了。"
+      },
+      "prompts": {
+        "de": [
+          "Stell alle vier Spielzeuge in einer Reihe auf und nenne sie laut von links nach rechts!",
+          "Ich schaue kurz weg – versteck ein Spielzeug und frag mich, welches fehlt!",
+          "Tausche zwei Spielzeuge heimlich aus. Kannst du erklären, welches nach links gewandert ist?",
+          "Zeig mir zwei Spielzeuge nacheinander – ich merke mir die Reihenfolge und sag sie dir!"
+        ],
+        "en": [
+          "Line up all four toys in a row and name them out loud from left to right!",
+          "I will look away for a second — hide one toy and ask me which one is missing!",
+          "Secretly swap two toys. Can you describe which one moved to the left?",
+          "Show me two toys one after another — let's remember the sequence together!"
+        ],
+        "fr": [
+          "Aligne les quatre jouets en rang et nomme-les à voix haute de gauche à droite !",
+          "Je regarde ailleurs une seconde — cache un jouet et demande-moi lequel manque !",
+          "Échange deux jouets en secret. Peux-tu expliquer lequel s'est déplacé à gauche ?",
+          "Montre-moi deux jouets l'un après l'autre — retenons l'ordre ensemble !"
+        ],
+        "es": [
+          "¡Alinea los cuatro juguetes en fila y nómbralos en voz alta de izquierda a derecha!",
+          "Miraré hacia otro lado un segundo: ¡esconde un juguete y pregúntame cuál falta!",
+          "Intercambia dos juguetes en secreto. ¿Puedes contar cuál se movió a la izquierda?",
+          "Muéstrame dos juguetes uno tras otro: ¡recordemos el orden juntos!"
+        ],
+        "zh": [
+          "把四个玩具排成一排，从左到右大声说出它们的名字吧！",
+          "我先转头看别处——藏起一个玩具，考考我少了哪一个！",
+          "悄悄交换两个玩具的位置，你能说说哪一个移到左边了吗？",
+          "按顺序给我看两个玩具——我们一起来记住它们的先后顺序！"
+        ]
+      },
+      "robot_reactions": {
+        "on_start": "head_tilt",
+        "on_prompt": "nod",
+        "on_match": "chirp",
+        "on_praise": "happy"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="microduck-csrf" content="__CSRF_TOKEN__">
+<title>Microduck v4.0 · Dein KI-Haustier &amp; Desktop-Cockpit</title>
+<style>
+  :root {
+    color-scheme: light dark;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  /* Memphis Synth-Pop Tactile — Light & Dark */
+  :root, body.theme-memphis {
+    --bg: #f4efe6; --surface: #ffffff; --surface-2: #f8f5ee;
+    --hero: #1a142d; --hero-fg: #ffffff;
+    --ink: #111116; --muted: #3d3752; --border: #111116;
+    --shadow: #111116; --shadow-hero: #e62e83;
+    --primary: #ffe14d; --primary-fg: #111116;
+    --a1: #38e8f8; --a2: #e62e83; --a3: #c4b0ff; --a4: #4ade80; --a5: #ffe14d;
+    --stop: #d91e36; --radius: 12px;
+    --input-bg: #ffffff; --input-fg: #111116;
+    --pattern: repeating-linear-gradient(45deg, rgba(26,20,45,.035) 0 6px, transparent 6px 15px);
+  }
+  body.theme-sketchbook {
+    --bg: #faf6ec; --surface: #ffffff; --surface-2: #f3ede0;
+    --hero: #ffd23f; --hero-fg: #111116;
+    --ink: #111116; --muted: #38332a; --border: #111116;
+    --shadow: #111116; --shadow-hero: #111116;
+    --primary: #1d4ed8; --primary-fg: #ffffff;
+    --a1: #3be8a8; --a2: #e84524; --a3: #cdb4ff; --a4: #ffd23f; --a5: #ffd23f;
+    --stop: #d91e36; --radius: 10px;
+    --input-bg: #ffffff; --input-fg: #111116;
+    --pattern: radial-gradient(#d5cbb6 1.2px, transparent 1.2px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) body.theme-memphis,
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) body.theme-sketchbook {
+      --bg: #13111c; --surface: #1d1a2b; --surface-2: #262238;
+      --hero: #0d0a16; --hero-fg: #f8f7ff;
+      --ink: #f4f2fc; --muted: #bfb8d6; --border: #5a527a;
+      --shadow: #06050a; --shadow-hero: #e62e83;
+      --primary: #ffe14d; --primary-fg: #111116;
+      --input-bg: #141220; --input-fg: #f4f2fc;
+      --pattern: repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 6px, transparent 6px 15px);
+    }
+  }
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) body.theme-memphis,
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) body.theme-sketchbook {
+    --bg: #13111c; --surface: #1d1a2b; --surface-2: #262238;
+    --hero: #0d0a16; --hero-fg: #f8f7ff;
+    --ink: #f4f2fc; --muted: #bfb8d6; --border: #5a527a;
+    --shadow: #06050a; --shadow-hero: #e62e83;
+    --primary: #ffe14d; --primary-fg: #111116;
+    --input-bg: #141220; --input-fg: #f4f2fc;
+    --pattern: repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 6px, transparent 6px 15px);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 14.5px/1.5 "Segoe UI", system-ui, sans-serif;
+    background-color: var(--bg);
+    background-image: var(--pattern);
+    background-size: 18px 18px;
+    color: var(--ink);
+  }
+  .banner { padding: 7px 20px; font-weight: 800; font-size: 12.5px; letter-spacing: .03em; display: none; border-bottom: 2.5px solid var(--border); align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .banner.sim { background: #ffe14d; color: #1a142d; text-transform: uppercase; }
+  .banner.cloud { background: #22d3ee; color: #1a142d; text-transform: uppercase; }
+  .banner.offline { background: #fda4af; color: #111116; }
+  .banner.emerg { background: #d91e36; color: #ffffff; }
+  .banner.visible-flex { display: flex; }
+
+  #globalToast {
+    position: fixed; bottom: 18px; right: 18px; z-index: 9999;
+    max-width: min(460px, calc(100vw - 36px));
+    padding: 11px 14px; border-radius: var(--radius);
+    border: 2.5px solid var(--border); box-shadow: 5px 5px 0 var(--shadow);
+    background: var(--surface); color: var(--ink);
+    display: none; align-items: center; gap: 10px; flex-wrap: wrap;
+    font-size: 13px; font-weight: 700;
+  }
+  #globalToast.toast-visible { display: flex; }
+  #globalToast.toast-ok { background: #dcfce7; color: #111116; border-color: #166534; }
+  #globalToast.toast-warn { background: #fef9c3; color: #111116; border-color: #854d0e; }
+  #globalToast.toast-err { background: #ffe4e6; color: #111116; border-color: #be123c; }
+  #globalToast.toast-info { background: var(--surface); color: var(--ink); }
+  #globalToastMsg { flex: 1; min-width: 180px; }
+
+  a.btn-link {
+    display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    font: inherit; font-weight: 800; padding: 8px 13px;
+    border-radius: var(--radius); border: 2.5px solid var(--border);
+    background: var(--surface); color: var(--ink);
+    box-shadow: 3px 3px 0 var(--shadow); cursor: pointer;
+  }
+  a.btn-link.sticker-2 { background: var(--a1); color: #141418; text-transform: uppercase; }
+  a.btn-link:hover { filter: brightness(1.03); }
+
+  .lang-pills { display: inline-flex; gap: 3px; align-items: center; padding: 2px; border: 2px solid var(--border); border-radius: 999px; background: var(--surface-2); }
+  .lang-pill {
+    padding: 3px 8px; font-size: 11px; font-weight: 900; border-radius: 999px;
+    border: 1.5px solid transparent; background: transparent; color: var(--ink);
+    box-shadow: none; cursor: pointer; text-transform: uppercase;
+  }
+  .lang-pill.active-lang { background: var(--primary); color: var(--primary-fg); border-color: var(--border); }
+  .onb-lang-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
+  .onb-lang-btn { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px; font-size: 13.5px; }
+  .onb-lang-btn.active-lang { background: var(--primary); color: var(--primary-fg); }
+
+  dialog#helpCenterDialog:modal { max-width: min(920px, 95vw); }
+  .help-card {
+    border: 2.5px solid var(--border); border-radius: var(--radius);
+    background: var(--surface-2); padding: 12px 14px; display: grid; gap: 7px;
+    box-shadow: 3px 3px 0 var(--shadow);
+  }
+  .help-causes { font-size: 12.5px; color: var(--muted); }
+  .help-fixes { margin: 4px 0 2px; padding-left: 20px; font-size: 13px; }
+
+  header {
+    background: var(--surface);
+    border-bottom: 3px solid var(--border);
+    padding: 10px 20px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    position: sticky; top: 0; z-index: 30;
+  }
+  .brand-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand { font: 900 21px/1 Impact, "Arial Black", "Segoe UI Black", sans-serif; letter-spacing: .05em; text-transform: uppercase; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border: 2px solid var(--border); border-radius: 999px;
+    background: var(--a5); color: #141418; font-size: 11px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: .04em; box-shadow: 2px 2px 0 var(--shadow);
+  }
+  .pill.c1 { background: var(--a1); color: #111116; }
+  .pill.c2 { background: var(--a2); color: #fff; }
+  .pill.c3 { background: var(--a3); color: #111116; }
+  .pill.ok { background: #4ade80; color: #111116; }
+  .pill.warn { background: #ffe14d; color: #111116; }
+  .pill.err { background: #fda4af; color: #111116; }
+
+  .toy-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 999px; border: 2px solid var(--border);
+    font-size: 12px; font-weight: 800; background: var(--surface-2); color: var(--ink);
+  }
+  .toy-swatch {
+    width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--border); display: inline-block;
+  }
+
+  button {
+    font: inherit; font-weight: 800; padding: 8px 13px;
+    border-radius: var(--radius); border: 2.5px solid var(--border);
+    background: var(--surface); color: var(--ink);
+    box-shadow: 3px 3px 0 var(--shadow); cursor: pointer;
+    transition: transform .08s ease, box-shadow .08s ease;
+  }
+  button:hover { filter: brightness(1.03); }
+  button:focus-visible, [tabindex="0"]:focus-visible {
+    outline: 3px solid var(--a2);
+    outline-offset: 2px;
+  }
+  button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--shadow); }
+  button.primary { background: var(--primary); color: var(--primary-fg); letter-spacing: .04em; text-transform: uppercase; }
+  button.stop { background: var(--stop); color: #fff; letter-spacing: .07em; text-transform: uppercase; font-weight: 900; }
+  button.sticker-1 { background: var(--a5); color: #141418; text-transform: uppercase; }
+  button.sticker-2 { background: var(--a1); color: #141418; text-transform: uppercase; }
+  button.sticker-3 { background: var(--a2); color: #fff; text-transform: uppercase; }
+  button.sticker-4 { background: var(--a3); color: #141418; text-transform: uppercase; }
+  button.tab-active { background: var(--primary); color: var(--primary-fg); }
+  button.sm { padding: 5px 9px; font-size: 12px; box-shadow: 2px 2px 0 var(--shadow); }
+
+  nav.tabs {
+    max-width: 1420px; margin: 14px auto 0; padding: 0 18px;
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  nav.tabs button { flex: 1; min-width: 138px; text-transform: uppercase; letter-spacing: .05em; font-size: 12.5px; }
+
+  main { max-width: 1420px; margin: 14px auto 48px; padding: 0 18px; }
+  .tab { display: none; gap: 16px; }
+  .tab.visible { display: grid; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .desktop-split { display: grid; grid-template-columns: minmax(320px, 1.15fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
+  .settings-layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 960px) {
+    .desktop-split, .settings-layout { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface); border: 2.5px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+    box-shadow: 5px 5px 0 var(--shadow);
+  }
+  .hero {
+    background: var(--hero); color: var(--hero-fg);
+    border: 3px solid var(--border); border-radius: calc(var(--radius) + 4px);
+    padding: 18px 20px; box-shadow: 6px 6px 0 var(--shadow-hero);
+    position: relative; overflow: hidden;
+  }
+  .hero-flex { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+  .duck-btn { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; cursor: pointer; }
+  .bubble {
+    background: var(--surface-2); color: var(--ink);
+    border: 2.5px solid var(--border); border-radius: 12px;
+    padding: 11px 14px; font-weight: 600; font-size: 14.5px;
+    box-shadow: 4px 4px 0 var(--shadow); margin-top: 8px;
+  }
+  .hint-box {
+    background: var(--surface-2); color: var(--ink);
+    border: 2px dashed var(--border); border-radius: 10px;
+    padding: 9px 12px; font-size: 12.5px; margin-top: 8px;
+  }
+  .port-tile {
+    border: 2.5px solid var(--border); border-radius: 10px; padding: 10px;
+    background: var(--surface-2); display: flex; flex-direction: column; gap: 4px;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  input, select, textarea {
+    font: inherit; padding: 7px 10px; border: 2.5px solid var(--border);
+    border-radius: var(--radius); background: var(--input-bg); color: var(--input-fg);
+  }
+  input[type="range"] { padding: 0; border: 0; background: transparent; accent-color: var(--a2); }
+  input[type="checkbox"] { accent-color: var(--a2); width: 16px; height: 16px; }
+
+  .meter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 10px; }
+  .meter { background: var(--surface); color: var(--ink); border: 2px solid var(--border); border-radius: 10px; padding: 7px 9px; font-size: 12px; font-weight: 700; }
+  .bar { height: 7px; border-radius: 4px; background: rgba(128,128,128,.25); margin-top: 5px; overflow: hidden; border: 1px solid var(--border); }
+  .bar > div { height: 100%; background: var(--a2); }
+
+  .atari-deck { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-around; margin-top: 10px; }
+  .atari-fire-grid { display: grid; grid-template-columns: repeat(2, 72px); gap: 10px; }
+  .fire-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 900; text-transform: uppercase; }
+  .fire-btn {
+    width: 54px; height: 54px; border-radius: 50%; padding: 0;
+    background: radial-gradient(circle at 34% 30%, #ff7a8a 0%, #e11d48 45%, #9f1239 100%);
+    color: #fff; border: 3px solid var(--border); box-shadow: 3px 3px 0 var(--shadow);
+    display: grid; place-items: center; font-size: 13px; font-weight: 900;
+  }
+
+  h2 { margin: 0 0 8px; font: 900 15px/1.2 Impact, "Arial Black", sans-serif; letter-spacing: .05em; text-transform: uppercase; }
+  h3 { margin: 10px 0 6px; font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; }
+  ul.clean { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
+  ul.clean li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border: 2px solid var(--border); border-radius: 10px; background: var(--surface-2); font-size: 13px; }
+  .log { font: 12px/1.45 Consolas, monospace; background: #111118; color: #38e8f8; padding: 10px; border-radius: 10px; max-height: 200px; overflow: auto; }
+  .mono { font-family: Consolas, monospace; font-size: 12px; word-break: break-all; }
+
+  .cam-stage {
+    position: relative; height: 240px; border-radius: 12px;
+    background: linear-gradient(145deg, #101019, #1c1930);
+    color: #38e8f8; border: 2.5px solid var(--border); overflow: hidden;
+  }
+  .cam-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cam-hud-top { position: absolute; top: 8px; left: 10px; right: 10px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; z-index: 2; }
+  .cam-hud-bot { position: absolute; bottom: 8px; left: 10px; right: 10px; background: rgba(14,12,24,.82); color: #fff; padding: 5px 9px; border-radius: 8px; font-size: 12px; font-weight: 700; z-index: 2; }
+
+  .skill-card {
+    border: 2.5px solid var(--border); border-radius: var(--radius);
+    background: var(--surface-2); padding: 12px; display: flex; flex-direction: column; gap: 7px;
+    box-shadow: 3px 3px 0 var(--shadow);
+  }
+  .skill-card-head { display: flex; justify-content: space-between; align-items: start; gap: 6px; }
+  .subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+
+  .pad-stage {
+    background: var(--surface-2); border: 2.5px solid var(--border); border-radius: 14px;
+    padding: 12px; text-align: center;
+  }
+  .pad-svg { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; }
+  .pad-btn { cursor: pointer; transition: filter .12s ease, transform .12s ease; }
+  .pad-btn:hover, .pad-btn:focus-visible, .pad-btn.active-ctrl { filter: drop-shadow(0 0 6px #e62e83); }
+  .pad-btn.active-ctrl .pad-shape { stroke: #e62e83 !important; stroke-width: 4 !important; }
+  .pad-label { font-family: "Segoe UI", sans-serif; font-weight: 900; font-size: 12px; pointer-events: none; user-select: none; }
+
+  .rail { display: grid; gap: 6px; position: sticky; top: 72px; }
+  .rail button { text-align: left; font-size: 13px; padding: 9px 11px; }
+  .setting-row {
+    border: 2px solid var(--border); border-radius: 10px; padding: 11px 12px;
+    background: var(--surface-2); display: grid; gap: 6px;
+  }
+  .setting-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tip-trigger {
+    width: 24px; height: 24px; padding: 0; border-radius: 50%; font-size: 12px;
+    display: inline-grid; place-items: center; box-shadow: 1px 1px 0 var(--shadow);
+    background: var(--a3); color: #111116;
+  }
+  [popover].mwg-tip {
+    position: fixed; inset: auto; margin: 0;
+    max-width: 340px; padding: 10px 12px; border-radius: 10px;
+    border: 2.5px solid var(--border); background: var(--surface); color: var(--ink);
+    box-shadow: 4px 4px 0 var(--shadow); font-size: 12.5px; line-height: 1.45;
+  }
+  .expert-only { display: none; }
+  body.show-expert .expert-only { display: grid; }
+
+  .inline-settings-pane { display: none; gap: 14px; margin-top: 10px; }
+  .inline-settings-pane.visible { display: grid; }
+
+  details.guide-item {
+    border: 2px solid var(--border); border-radius: 10px; background: var(--surface-2);
+    padding: 8px 11px;
+  }
+  details.guide-item summary { cursor: pointer; font-weight: 800; font-size: 13.5px; }
+  details.guide-item ol { margin: 8px 0 2px; padding-left: 20px; font-size: 13px; }
+
+  dialog:modal {
+    overscroll-behavior: contain;
+    max-width: min(1000px, 95vw); width: 100%; max-height: 92vh;
+    padding: 0; border: 3px solid var(--border); border-radius: 18px;
+    background: var(--bg); color: var(--ink); box-shadow: 8px 8px 0 var(--shadow-hero);
+  }
+  dialog::backdrop { background: rgba(20, 20, 24, .68); overflow: hidden; overscroll-behavior: contain; }
+  dialog#onboardingDialog:modal, dialog#addDuckDialog:modal { max-width: min(640px, 94vw); }
+  .dialog-inner { padding: 20px; overflow-y: auto; max-height: 90vh; }
+  .step-dots { display: flex; gap: 8px; margin: 12px 0; }
+  .step-dot { width: 28px; height: 8px; border-radius: 99px; border: 2px solid var(--border); background: #fff; }
+  .step-dot.active { background: var(--a2); }
+  .step-dot.done { background: var(--a4); }
+  .dev-only { display: none; }
+  body.dev .dev-only { display: block; }
+</style>
+<script src="/app.js" defer></script>
+</head>
+<body class="theme-memphis">
+<div id="simBanner" class="banner sim">Simulation / Testadapter aktiv — kein echtes Hardware-Ergebnis</div>
+<div id="cloudBanner" class="banner cloud">Cloud-Modell aktiv — für 100 % Offline in 5 · Einstellungen auf Lokal / LAN stellen</div>
+<div id="serverOfflineBanner" class="banner offline" role="alert">
+  <span id="serverOfflineText">⚠ Begleitserver nicht erreichbar. Prüfe, ob der lokale Microduck-Server läuft.</span>
+  <button type="button" class="sm primary" id="btnServerReconnect" data-action="reconnect-server">↻ Neu verbinden</button>
+</div>
+<div id="emergencyLatchBanner" class="banner emerg" role="alert">
+  <span id="emergencyLatchText">⛔ Not-Halt aktiv — alle Motoren &amp; Bewegungen sind gesperrt bis zur bewussten Freigabe.</span>
+  <button type="button" class="sm sticker-1" id="btnClearEmergency" data-action="clear-emergency">🔓 Not-Halt aufheben</button>
+</div>
+
+<header>
+  <div class="brand-row">
+    <span class="brand">MICRODUCK v4.0</span>
+    <span class="pill c2">KI-Haustier</span>
+    <select id="duckSwitcher" aria-label="Aktive Ente wählen" data-change-action="switch-duck" style="font-weight:800;max-width:210px"></select>
+    <button type="button" class="sm sticker-1" data-action="open-add-duck" title="Weitere Ente hinzufügen">+ <span data-i18n="nav.tab_duck">Ente</span></button>
+    <span id="pillBattery" class="pill">88 %</span>
+    <span id="pillModel" class="pill c1">Lokal</span>
+    <span id="pillVision" class="pill c3">Sehen: Lokal</span>
+    <span id="pillPriority" class="pill ok" title="7-stufiger Steuerungsprioritäts-Arbiter">Priorität: Frei</span>
+    <span id="pillReconnect" class="pill ok" title="Auto-Reconnect Supervisor">Reconnect: Verbunden</span>
+    <span id="subline" style="font-size:12px;color:var(--muted);font-weight:600">Lade…</span>
+  </div>
+  <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+    <div class="lang-pills" role="group" aria-label="App-Sprache">
+      <button type="button" class="lang-pill" data-action="set-lang" data-lang="de" title="Deutsch">DE</button>
+      <button type="button" class="lang-pill" data-action="set-lang" data-lang="en" title="English">EN</button>
+      <button type="button" class="lang-pill" data-action="set-lang" data-lang="fr" title="Français">FR</button>
+      <button type="button" class="lang-pill" data-action="set-lang" data-lang="es" title="Español">ES</button>
+      <button type="button" class="lang-pill" data-action="set-lang" data-lang="zh" title="中文">ZH</button>
+    </div>
+    <button type="button" class="sm" id="btnColorScheme" data-action="cycle-color-scheme" title="Hell / Dunkel / System umschalten">☀/☾ System</button>
+    <button type="button" class="sm" id="btnTheme" data-action="toggle-theme" title="Zwischen Memphis Synth-Pop und Pop Sketchbook wechseln">🎨 Memphis</button>
+    <button type="button" class="sm sticker-4" id="btnOpenHelp" data-action="open-help" title="Offline-Hilfe &amp; Fehlerbehebung">? <span data-i18n="nav.help_btn">Hilfe</span></button>
+    <button type="button" class="sm sticker-1" id="btnClearEmergencyHeader" data-action="clear-emergency" style="display:none">🔓 Not-Halt aufheben</button>
+    <button type="button" class="stop" data-action="send-stop" data-i18n="nav.stop">STOPP</button>
+    <button type="button" class="sm" id="btnHeaderSettings" data-action="open-settings" data-arg="v3_connect">⚙ <span data-i18n="nav.settings">Einstellungen</span></button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button type="button" id="nav-ente" class="tab-active" data-action="show-tab" data-arg="ente">1 · <span data-i18n="nav.tab_duck">Ente</span></button>
+  <button type="button" id="nav-steuern" data-action="show-tab" data-arg="steuern">2 · <span data-i18n="nav.tab_control">Steuerung</span></button>
+  <button type="button" id="nav-skills" data-action="show-tab" data-arg="skills">3 · <span data-i18n="nav.tab_skills">Skills</span></button>
+  <button type="button" id="nav-controller" data-action="show-tab" data-arg="controller">4 · <span data-i18n="nav.tab_controller">Controller</span></button>
+  <button type="button" id="nav-einstellungen" data-action="show-tab" data-arg="einstellungen">5 · <span data-i18n="nav.tab_settings">Einstellungen</span></button>
+  <button type="button" id="nav-spielen" data-action="show-tab" data-arg="spielen" data-i18n="nav.tab_play">Spielen</button>
+  <button type="button" id="nav-merken" data-action="show-tab" data-arg="merken" data-i18n="nav.tab_memory">Gedächtnis</button>
+</nav>
+
+<main>
+  <!-- ══════════════════ TAB 1: MEINE ENTE ══════════════════ -->
+  <section id="tab-ente" class="tab visible">
+    <div class="hero">
+      <svg style="position:absolute;top:12px;right:16px;opacity:.75;pointer-events:none" width="76" height="40" viewBox="0 0 76 40" fill="none">
+        <path d="M4 20 L13 8 L22 20 L31 8 L40 20 L49 8" stroke="#ff4d9d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="62" cy="11" r="4" fill="#22d3ee"/>
+        <path d="M58 30 L66 22 M58 22 L66 30" stroke="#ffe14d" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      <div class="hero-flex">
+        <button type="button" class="duck-btn" data-action="utterance" data-arg="Quak" title="Ente antippen / streicheln">
+          <svg id="duckSvg" width="110" height="110" viewBox="0 0 112 112" fill="none" style="transition:transform .25s ease">
+            <ellipse cx="58" cy="60" rx="35" ry="32" fill="#ffe14d"/>
+            <path d="M24 56 C22 31 38 19 56 20 C75 21 90 34 89 58 C88 80 73 91 55 90 C36 90 25 78 24 56 Z" stroke="#141418" stroke-width="3.8" stroke-linecap="round"/>
+            <path d="M51 20 C48 11 55 7 58 14 C61 8 67 12 63 20" stroke="#141418" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="#ffe14d"/>
+            <circle cx="43" cy="49" r="4.8" fill="#141418"/>
+            <circle cx="44.5" cy="47.2" r="1.5" fill="#fff"/>
+            <circle cx="69" cy="49" r="4.8" fill="#141418"/>
+            <circle cx="70.5" cy="47.2" r="1.5" fill="#fff"/>
+            <ellipse cx="33" cy="58" rx="4.5" ry="2.5" fill="#ff4d9d" opacity=".7"/>
+            <ellipse cx="79" cy="58" rx="4.5" ry="2.5" fill="#ff4d9d" opacity=".7"/>
+            <path d="M36 63 C36 56 45 54 56 54 C67 54 76 56 76 63 C76 71 67 75 56 75 C45 75 36 71 36 63 Z" fill="#ff7a2f" stroke="#141418" stroke-width="3.4"/>
+            <path d="M44 64 Q56 69 68 64" stroke="#141418" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div style="flex:1;min-width:250px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <span id="moodPill" class="pill c1" style="cursor:pointer" data-action="toggle-mood-panel">Stimmung: Neugierig ▾</span>
+            <span id="posturePill" class="pill">Haltung: Sitzend</span>
+            <span id="levelPill" class="pill c3">Stufe 1</span>
+            <span id="capApiPill" class="pill ok">Firmware API 3</span>
+          </div>
+          <div id="replyBox" class="bubble">„Hallo! Was machen wir heute? Zeig mir deine Tasse!“</div>
+        </div>
+      </div>
+      <div id="moodExpand" style="display:none;margin-top:12px">
+        <div id="stateMeters" class="meter-grid"></div>
+      </div>
+    </div>
+
+    <div class="desktop-split">
+      <div class="card">
+        <h2>🎙 Sprache, Gespräch &amp; Live-Audio</h2>
+        <div class="row" style="margin-top:4px">
+          <button type="button" id="btnLiveMic" class="primary" style="flex:2;font-size:15px;padding:12px" data-action="start-live">🎙 <span data-i18n="duck_home.talk_start">Mit Ente sprechen</span></button>
+          <select id="liveProv" style="flex:1;min-width:170px">
+            <option value="gemini">Gemini Live 1 (Cloud Opt-In)</option>
+            <option value="openai">OpenAI Realtime (Cloud Opt-In)</option>
+          </select>
+          <button type="button" id="btnLiveStop" class="stop" style="display:none" data-action="stop-live" data-i18n="duck_home.talk_end">Gespräch beenden</button>
+        </div>
+        <div id="liveStatus" style="font-size:12px;color:var(--muted);margin-top:6px;font-weight:600">Lokal bereit · Live-Cloud-Audio ist optional (5 · Einstellungen)</div>
+        <div id="liveTranscript" class="bubble" style="display:none;font-size:13px"></div>
+        <div class="row" style="margin-top:12px">
+          <input id="uttInput" style="flex:1" data-keydown-action="send-utt-input" placeholder="Oder schreib deiner Ente… z. B. Na, was machst du denn da?">
+          <button type="button" class="sticker-2" data-action="send-utt-input" data-i18n="common.ok">OK</button>
+        </div>
+        <div class="row">
+          <button type="button" class="sticker-1" data-action="utterance" data-arg="Quak" data-i18n="duck_home.quick_quack">Quak</button>
+          <button type="button" class="sticker-2" data-action="utterance" data-arg="Schau mich an" data-i18n="duck_home.quick_look">Umschauen</button>
+          <button type="button" class="sticker-3" data-action="utterance" data-arg="Brav gemacht!" data-i18n="duck_home.quick_good">Brave Ente</button>
+          <button type="button" class="sticker-4" data-action="utterance" data-arg="Ruhe" data-i18n="duck_home.mode_rest">Ruhe</button>
+          <button type="button" class="sticker-2" data-action="test-duck-speaker">🔊 Test-Ton auf Ente</button>
+          <button type="button" data-action="open-settings" data-arg="v3_connect">📡 <span data-i18n="duck_home.connect_duck">Ente verbinden</span></button>
+          <button type="button" data-action="open-settings" data-arg="v3_providers">🧠 <span data-i18n="settings.acc_ai">KI-Modelle &amp; Cloud</span></button>
+        </div>
+      </div>
+
+      <div style="display:grid;gap:16px">
+        <div class="card">
+          <h2>🦆 <span data-i18n="settings.acc_robot">Roboter &amp; Fähigkeiten</span></h2>
+          <div id="capSummaryBox" class="hint-box" style="margin-top:4px">Prüfe Fähigkeiten…</div>
+          <div class="row">
+            <button type="button" class="sticker-2 sm" data-action="refresh-caps">🔄 <span data-i18n="settings.refresh_caps">Fähigkeiten aktualisieren</span></button>
+            <button type="button" class="sticker-1 sm" data-action="show-tab" data-arg="steuern">🎯 <span data-i18n="nav.tab_control">Steuerung</span></button>
+            <button type="button" class="sticker-4 sm" data-action="show-tab" data-arg="skills">🧩 <span data-i18n="nav.tab_skills">Skills</span></button>
+            <button type="button" class="sm" data-action="show-tab" data-arg="controller">🎮 <span data-i18n="nav.tab_controller">Controller</span></button>
+          </div>
+          <h3>Aktive Favoriten-Skills</h3>
+          <div id="homeFavSkills" class="row" style="margin-top:4px"></div>
+        </div>
+
+        <!-- v4.0 Proactive DuFlex Pet & Auto-Reconnect Card -->
+        <div class="card" id="livingCompanionCard">
+          <h2>✨ Lebendiger Begleiter (v4.0 DuFlex &amp; Auto-Reconnect)</h2>
+          <div class="row" style="margin-top:4px;justify-content:space-between">
+            <label style="display:inline-flex;align-items:center;gap:8px;font-weight:800">
+              <input type="checkbox" id="chkProactivePet" data-change-action="toggle-proactive" checked>
+              Proaktive DuFlex-Begleitung (zurückhaltend · kein Laufen)
+            </label>
+            <button type="button" class="sticker-4 sm" id="btnProactiveTick" data-action="proactive-tick">⚡ Impuls prüfen</button>
+          </div>
+          <div class="row" style="margin-top:6px;justify-content:space-between">
+            <label style="display:inline-flex;align-items:center;gap:8px;font-weight:800">
+              <input type="checkbox" id="chkAutoReconnect" data-change-action="toggle-auto-reconnect" checked>
+              Auto-Reconnect (Backoff 1–30 s · kein Bewegungs-Replay)
+            </label>
+            <span id="reconnectDetailPill" class="pill ok">Phase: connected</span>
+          </div>
+          <div id="proactiveStatusBox" class="hint-box">Ruhezeit 22:00–07:00 · Cooldowns: 45 s Sprache / 18 s Geste · Priorität: AUTONOMOUS.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card dev-only">
+      <h2>Entwicklungsmodus · Live-Faktoren &amp; Ereignisse</h2>
+      <div id="lastDecision" style="font-size:13px;font-weight:700;margin-bottom:6px"></div>
+      <div id="devMeta" style="font-size:12px;color:var(--muted);margin-bottom:8px"></div>
+      <div id="eventLog" class="log"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ TAB 2: STEUERUNG & AUFMERKSAMKEIT ══════════════════ -->
+  <section id="tab-steuern" class="tab">
+    <div class="desktop-split">
+      <div style="display:grid;gap:16px">
+        <div class="card">
+          <h2>● <span data-i18n="control.camera_title">Live-Kamera</span></h2>
+          <div class="cam-stage">
+            <div class="cam-hud-top">
+              <span class="pill c1">LIVE-KAMERA (mediad · 9443)</span>
+              <span id="overlayModePill" class="pill warn">Aufmerksamkeit: Aus</span>
+            </div>
+            <svg id="trackingOverlaySvg" viewBox="0 0 400 240" aria-label="Kamera Tracking Overlay">
+              <line x1="200" y1="0" x2="200" y2="240" stroke="rgba(56,232,248,.22)" stroke-dasharray="4 4"/>
+              <line x1="0" y1="120" x2="400" y2="120" stroke="rgba(56,232,248,.22)" stroke-dasharray="4 4"/>
+              <rect id="ovDeadzone" x="176" y="106" width="48" height="28" fill="none" stroke="rgba(255,225,77,.45)" stroke-dasharray="3 3" rx="4"/>
+              <rect id="ovTargetBox" x="150" y="60" width="100" height="110" fill="rgba(74,222,128,.14)" stroke="#4ade80" stroke-width="2.5" rx="6" style="display:none"/>
+              <circle id="ovGazeDot" cx="200" cy="120" r="6" fill="#e62e83" stroke="#fff" stroke-width="2"/>
+            </svg>
+            <div id="overlayHudText" class="cam-hud-bot">Bereit · Keine biometrischen Profile aktiv (rein geometrisches Tracking).</div>
+          </div>
+          <div id="visionInfo" style="font-size:12px;color:var(--muted);font-weight:700;margin-top:8px"></div>
+          <div class="row">
+            <button type="button" class="sticker-3 sm" data-action="start-live">🎙 Sprachbefehl</button>
+            <button type="button" class="sticker-1 sm" data-action="utterance" data-arg="Was halte ich da?" data-i18n="control.what_do_you_see">Was siehst du?</button>
+            <button type="button" class="sticker-2 sm" data-action="toggle-sensor" data-arg="camera_covered">Kamera-Test</button>
+            <button type="button" class="sm" data-action="sim-follow">👁 Overlay testen</button>
+          </div>
+          <div class="row">
+            <input id="steerCmd" style="flex:1" data-keydown-action="steer-cmd" placeholder="Direktbefehl: Sitz, Licht an, Schau links…">
+            <button type="button" class="primary sm" data-action="steer-cmd">Los</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>👁 <span data-i18n="control.attention_title">Aufmerksamkeit &amp; Blickführung</span></h2>
+          <div id="attentionModeGrid" class="row" style="margin-top:4px">
+            <button type="button" id="att-off" class="tab-active sm" data-action="set-attention" data-arg="off" data-i18n="control.mode_off">Aus</button>
+            <button type="button" id="att-look_at_me" class="sm" data-action="set-attention" data-arg="look_at_me" data-i18n="control.mode_look_at_me">Schau mich an</button>
+            <button type="button" id="att-watch_people" class="sm" data-action="set-attention" data-arg="watch_people" data-i18n="control.mode_watch_people">Personen beobachten</button>
+            <button type="button" id="att-watch_ducks" class="sm" data-action="set-attention" data-arg="watch_ducks" data-i18n="control.mode_watch_ducks">Enten beobachten</button>
+            <button type="button" id="att-watch_all" class="sm" data-action="set-attention" data-arg="watch_all" data-i18n="control.mode_watch_all">Alles beobachten</button>
+            <button type="button" id="att-follow_me" class="sm sticker-3" data-action="set-attention" data-arg="follow_me" data-i18n="control.mode_follow_me">Folg mir</button>
+          </div>
+          <div class="hint-box">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:700">
+              <input type="checkbox" id="chkFollowWalkConfirm">
+              <span data-i18n="control.follow_walk_checkbox">Ich beaufsichtige den Roboter auf einer freien, sicheren Fläche.</span>
+            </label>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:4px" data-i18n="control.attention_subtitle">Datensparsame Kopfverfolgung ohne Fotospeicherung oder Biometrie.</div>
+          </div>
+          <div class="grid3" style="margin-top:10px">
+            <label style="font-size:12px;font-weight:700">Totzone: <span id="lblDeadzone">6</span> %
+              <input type="range" id="rngDeadzone" min="2" max="18" step="1" value="6" style="width:100%" data-change-action="update-gaze-params">
+            </label>
+            <label style="font-size:12px;font-weight:700">Glättung (EMA): <span id="lblEma">0.35</span>
+              <input type="range" id="rngEma" min="0.10" max="0.85" step="0.05" value="0.35" style="width:100%" data-change-action="update-gaze-params">
+            </label>
+            <label style="font-size:12px;font-weight:700">Max. Speed: <span id="lblMaxSpd">0.65</span> rad/s
+              <input type="range" id="rngMaxSpd" min="0.20" max="1.40" step="0.10" value="0.65" style="width:100%" data-change-action="update-gaze-params">
+            </label>
+          </div>
+          <div id="attentionStatusBox" class="hint-box">Modus: Aus · Keine biometrischen Profile gespeichert.</div>
+        </div>
+      </div>
+
+      <div style="display:grid;gap:16px">
+        <div class="card">
+          <h2>🕹 <span data-i18n="control.joystick_title">Manuelle Steuerung</span></h2>
+          <div class="row" style="margin-top:0">
+            <button type="button" id="joyModeHead" class="primary sm" style="flex:1" data-action="set-joy-mode" data-arg="head" data-i18n="control.joystick_head">Kopf ausrichten</button>
+            <button type="button" id="joyModeDrive" class="sm" style="flex:1" data-action="set-joy-mode" data-arg="drive" data-i18n="control.joystick_drive">Fahren</button>
+          </div>
+          <div class="atari-deck">
+            <canvas id="atariCanvas" width="185" height="185" style="touch-action:none;cursor:grab"></canvas>
+            <div class="atari-fire-grid">
+              <div class="fire-wrap"><button type="button" class="fire-btn" data-action="run-builtin-skill" data-arg="quack">●</button><span>Quak</span></div>
+              <div class="fire-wrap"><button type="button" class="fire-btn" data-action="run-builtin-skill" data-arg="nod">●</button><span>Nicken</span></div>
+              <div class="fire-wrap"><button type="button" class="fire-btn" data-action="run-builtin-skill" data-arg="head_tilt">●</button><span>Schief</span></div>
+              <div class="fire-wrap"><button type="button" class="fire-btn" data-action="utterance" data-arg="Sitz">●</button><span>Sitz</span></div>
+              <div class="fire-wrap"><button type="button" class="fire-btn" data-action="run-builtin-skill" data-arg="flashlight">●</button><span>Licht</span></div>
+              <div class="fire-wrap"><button type="button" class="fire-btn" data-action="teleop-center">●</button><span>Mitte</span></div>
+            </div>
+          </div>
+          <div id="joyStatus" style="font-size:12px;font-weight:700;color:var(--muted);margin-top:6px" data-i18n="control.joystick_hint">Loslassen stoppt sofort (Totmannschaltung).</div>
+        </div>
+
+        <div class="card">
+          <h2>🦴 Koordinierte Greifen- &amp; Schnabel-Steuerung</h2>
+          <div class="row" style="margin-top:4px">
+            <button type="button" class="primary sm" data-action="exec-skill" data-arg="ground_pick">1 · Vom Boden aufheben (ground_pick)</button>
+            <button type="button" class="sticker-2 sm" data-action="utterance" data-arg="Quak">2 · Schnabel öffnen / Loslassen</button>
+          </div>
+          <h3>Ziel-Greifen (Parameter-Prüfung · kein Clamping)</h3>
+          <div class="row" style="margin-top:4px">
+            <label style="font-size:12px;font-weight:700">X (m) <input id="aimX" type="number" step="0.01" value="0.10" style="width:82px"></label>
+            <label style="font-size:12px;font-weight:700">Y (m) <input id="aimY" type="number" step="0.01" value="0.00" style="width:82px"></label>
+            <button type="button" class="sticker-1 sm" data-action="exec-aim-grasp">Ziel-Greifen prüfen &amp; starten</button>
+          </div>
+          <div id="skillExecStatus" class="hint-box">Wähle einen Skill oder starte Greifen.</div>
+
+          <h3>Dynamische Skills nach Kategorie</h3>
+          <div id="dynamicSkillsContainer" style="display:grid;gap:8px;margin-top:6px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ TAB 3: SKILLS (APP-STORE + ONNX IMPORT + UNIFIED TRICK BUILDER) ══════════════════ -->
+  <section id="tab-skills" class="tab">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <h2 style="margin:0">🧩 Microduck Skill-Store, ONNX-Import &amp; Unified Trick Builder</h2>
+        <div class="subtabs" style="margin-bottom:0">
+          <button type="button" id="stab-discover" class="tab-active sm" data-action="skill-subtab" data-arg="discover" data-i18n="skills.sub_discover">Entdecken</button>
+          <button type="button" id="stab-official" class="sm" data-action="skill-subtab" data-arg="official">Offiziell</button>
+          <button type="button" id="stab-community" class="sm" data-action="skill-subtab" data-arg="community">Community</button>
+          <button type="button" id="stab-installed" class="sm" data-action="skill-subtab" data-arg="installed" data-i18n="skills.sub_installed">Installiert</button>
+          <button type="button" id="stab-favorites" class="sm" data-action="skill-subtab" data-arg="favorites" data-i18n="skills.favorite">Favorit</button>
+          <button type="button" id="stab-custom" class="sm sticker-4" data-action="skill-subtab" data-arg="custom" data-i18n="skills.sub_custom">Eigene</button>
+        </div>
+      </div>
+
+      <div id="storeFilterBar" class="row">
+        <input id="skillSearch" style="flex:2;min-width:200px" data-input-action="filter-catalog" data-i18n-placeholder="skills.search_placeholder" placeholder="Skills oder Policies suchen...">
+        <select id="skillAuthorFilter" data-change-action="filter-catalog"><option value="">Alle Entwickler</option></select>
+        <select id="skillCatFilter" data-change-action="filter-catalog"><option value="">Alle Kategorien</option></select>
+        <select id="skillSort" data-change-action="filter-catalog">
+          <option value="popularity">Sort: Beliebtheit</option>
+          <option value="recent">Sort: Aktualität</option>
+        </select>
+        <label style="font-size:12.5px;font-weight:700"><input type="checkbox" id="chkCompatibleOnly" data-change-action="filter-catalog"> Nur kompatible</label>
+        <button type="button" class="sticker-2 sm" data-action="fetch-catalog-online">🌐 HF Hub abrufen</button>
+      </div>
+      <div id="storeStatusNote" class="hint-box" style="display:none"></div>
+
+      <div id="skillStoreGrid" class="grid3" style="margin-top:12px"></div>
+
+      <!-- Custom Subtab: ONNX Import Assistant + Unified Trick Builder -->
+      <div id="skillCustomPane" class="desktop-split" style="display:none;margin-top:12px">
+        <div class="card" style="background:var(--surface-2)">
+          <h2>📦 Lokaler ONNX-Import-Assistent</h2>
+          <p style="font-size:12.5px;margin:0 0 8px;color:var(--muted)">
+            Prüft Dateitypen (blockt <code>.pt/.py/.exe</code>), 25-MiB-Limit, SHA-256, Manifest-Schema, Tensor-Familie (61→14 / 65→15) und führt einen echten <code>onnxruntime</code>-Smoke-Run (1× Zero + 2× Noise) durch.
+          </p>
+          <div class="row">
+            <input id="importSkillName" style="flex:1" placeholder="Skill-Name (z. B. mein_trick)">
+          </div>
+          <div class="row">
+            <input id="importOnnxFile" type="file" accept=".onnx" style="flex:1">
+          </div>
+          <div class="row">
+            <label style="font-size:12px;font-weight:700">Optional manifest.json: <input id="importManifestFile" type="file" accept=".json"></label>
+          </div>
+          <div class="row">
+            <button type="button" class="sticker-2 sm" data-action="local-onnx" data-arg="validate">🔍 Nur validieren (Smoke-Run)</button>
+            <button type="button" class="primary sm" data-action="local-onnx" data-arg="install">✓ Validieren &amp; installieren</button>
+          </div>
+          <div id="importResultBox" class="hint-box">Wähle eine lokale <code>.onnx</code>-Datei aus.</div>
+        </div>
+
+        <div class="card" style="background:var(--surface-2)">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <h2 style="margin:0">🎬 <span data-i18n="skills.sequence_title">Unified Trick Builder (Ablaufeditor)</span></h2>
+            <span class="pill c3">Lokal orchestriert · Verbindung nötig</span>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin:6px 0">Max. 12 Schritte · Max. 3 Wiederholungen · Max. 20 s · Optional mit Sprach-Triggerwort &amp; Controller-Taste.</p>
+          <div class="row">
+            <input id="seqName" style="flex:1" value="Professor" placeholder="Ablaufname">
+            <label style="font-size:12px;font-weight:700">Wdh.:
+              <input id="seqRepeats" type="number" min="1" max="3" value="1" style="width:62px" data-change-action="render-seq-draft">
+            </label>
+            <button type="button" class="sticker-1 sm" data-action="load-professor" data-i18n="skills.sequence_load_professor">Beispiel „Professor“ laden</button>
+          </div>
+          <!-- v4.0 Unified Trick Metadata: Voice Trigger + Controller Pad Button -->
+          <div class="row">
+            <input id="seqVoiceTrigger" style="flex:1" placeholder="🗣 Sprach-Triggerwort (optional, z. B. professor)">
+            <select id="seqPadButton" style="min-width:175px" aria-label="Controller-Taste verknüpfen">
+              <option value="">🎮 Controller-Taste: keine</option>
+              <option value="a">Taste A / B (unten)</option>
+              <option value="b">Taste B / A (rechts)</option>
+              <option value="x">Taste X / Y (links)</option>
+              <option value="y">Taste Y / X (oben)</option>
+              <option value="lb">Schulter L / LB</option>
+              <option value="rb">Schulter R / RB</option>
+            </select>
+          </div>
+          <div class="row">
+            <select id="seqAddAction" style="flex:1">
+              <option value="head_tilt">Kopf schief legen</option>
+              <option value="nod">Nicken</option>
+              <option value="quack">Quaken</option>
+              <option value="happy">Freuen</option>
+              <option value="curious">Neugierig schauen</option>
+              <option value="yes">Ja-Nicken</option>
+              <option value="no">Nein-Schütteln</option>
+              <option value="excited">Begeistert</option>
+              <option value="flashlight">Gesichtslicht umschalten</option>
+              <option value="beak_open">Schnabel öffnen</option>
+              <option value="pause">Kurze Pause</option>
+            </select>
+            <input id="seqAddDur" type="number" min="0.2" max="6.0" step="0.1" value="1.0" style="width:74px" title="Dauer in Sekunden">
+            <button type="button" class="sticker-2 sm" data-action="add-seq-step">+ Schritt</button>
+          </div>
+          <div id="seqLimitsInfo" style="font-size:12px;font-weight:700;margin-top:6px"></div>
+          <ul id="seqDraftList" class="clean"></ul>
+          <div class="row">
+            <button type="button" class="primary sm" data-action="save-sequence" data-i18n="skills.sequence_save">Ablauf speichern</button>
+            <button type="button" class="stop sm" data-action="cancel-sequence">■ <span data-i18n="skills.sequence_stop">Ablauf stoppen</span></button>
+          </div>
+          <div id="seqStatusBox" class="hint-box">Vorlage „Professor“ ist sofort startbereit.</div>
+          <h3>Gespeicherte Abläufe &amp; Vorlagen</h3>
+          <ul id="savedSequencesList" class="clean"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ TAB 4: CONTROLLER & HILFE ══════════════════ -->
+  <section id="tab-controller" class="tab">
+    <div class="desktop-split">
+      <div style="display:grid;gap:16px">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <h2 style="margin:0">🎮 <span data-i18n="controller.title">Gamepad-Controller</span></h2>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" id="padView-front" class="tab-active sm" data-action="pad-view" data-arg="front" data-i18n="controller.view_front">Vorderansicht</button>
+              <button type="button" id="padView-top" class="sm" data-action="pad-view" data-arg="top" data-i18n="controller.view_top">Oberansicht</button>
+              <button type="button" id="padView-detail" class="sm" data-action="pad-view" data-arg="detail" data-i18n="controller.view_detail">Detailansicht</button>
+              <button type="button" id="btnPadLayout" class="sticker-1 sm" data-action="toggle-pad-layout">Aufdruck: Nintendo Pro</button>
+            </div>
+          </div>
+
+          <div class="pad-stage" style="margin-top:10px">
+            <svg id="padSvgFront" class="pad-svg" viewBox="0 0 560 320" role="img" aria-label="Interaktive Controller Vorderansicht">
+              <path d="M125 68 C170 48 390 48 435 68 C482 88 518 168 504 242 C494 294 446 306 414 268 L368 214 L192 214 L146 268 C114 306 66 294 56 242 C42 168 78 88 125 68 Z" fill="#232234" stroke="#111116" stroke-width="5"/>
+              <path d="M136 78 C178 60 382 60 424 78" fill="none" stroke="#38e8f8" stroke-width="3" opacity=".6"/>
+              <g class="pad-btn" data-ctrl="left_stick" data-action="inspect-ctrl" data-arg="left_stick" tabindex="0" role="button" aria-label="Linker Joystick">
+                <circle class="pad-shape" cx="152" cy="128" r="32" fill="#14141d" stroke="#ffe14d" stroke-width="3"/>
+                <circle cx="152" cy="128" r="20" fill="#2f2e42" stroke="#111116" stroke-width="2"/>
+                <text x="152" y="132" text-anchor="middle" fill="#fff" class="pad-label">LS</text>
+                <line id="vecLUp" x1="152" y1="92" x2="152" y2="74" stroke="#38e8f8" stroke-width="3" stroke-linecap="round"/>
+                <line id="vecLDown" x1="152" y1="164" x2="152" y2="182" stroke="#38e8f8" stroke-width="3" stroke-linecap="round"/>
+                <line id="vecLLeft" x1="116" y1="128" x2="98" y2="128" stroke="#38e8f8" stroke-width="3" stroke-linecap="round"/>
+                <line id="vecLRight" x1="188" y1="128" x2="206" y2="128" stroke="#38e8f8" stroke-width="3" stroke-linecap="round"/>
+              </g>
+              <g class="pad-btn" data-ctrl="dpad_up" data-action="inspect-ctrl" data-arg="dpad_up" data-dpad="head" tabindex="0" role="button" aria-label="Steuerkreuz Oben">
+                <rect class="pad-shape" x="200" y="158" width="24" height="24" rx="4" fill="#3a3952" stroke="#111116" stroke-width="2"/>
+                <text x="212" y="174" text-anchor="middle" fill="#ffe14d" class="pad-label">▲</text>
+              </g>
+              <g class="pad-btn" data-ctrl="dpad_down" data-action="inspect-ctrl" data-arg="dpad_down" data-dpad="body_and_head" tabindex="0" role="button" aria-label="Steuerkreuz Unten">
+                <rect class="pad-shape" x="200" y="206" width="24" height="24" rx="4" fill="#3a3952" stroke="#111116" stroke-width="2"/>
+                <text x="212" y="222" text-anchor="middle" fill="#ffe14d" class="pad-label">▼</text>
+              </g>
+              <g class="pad-btn" data-ctrl="dpad_left" data-action="inspect-ctrl" data-arg="dpad_left" data-dpad="move" tabindex="0" role="button" aria-label="Steuerkreuz Links">
+                <rect class="pad-shape" x="176" y="182" width="24" height="24" rx="4" fill="#3a3952" stroke="#111116" stroke-width="2"/>
+                <text x="188" y="198" text-anchor="middle" fill="#ffe14d" class="pad-label">◀</text>
+              </g>
+              <g class="pad-btn" data-ctrl="dpad_right" data-action="inspect-ctrl" data-arg="dpad_right" data-dpad="head_and_move" tabindex="0" role="button" aria-label="Steuerkreuz Rechts">
+                <rect class="pad-shape" x="224" y="182" width="24" height="24" rx="4" fill="#3a3952" stroke="#111116" stroke-width="2"/>
+                <text x="236" y="198" text-anchor="middle" fill="#ffe14d" class="pad-label">▶</text>
+              </g>
+              <rect x="200" y="182" width="24" height="24" fill="#2d2c40"/>
+
+              <g class="pad-btn" data-ctrl="select" data-action="inspect-ctrl" data-arg="select" tabindex="0" role="button" aria-label="Minus / Select">
+                <circle class="pad-shape" cx="242" cy="108" r="14" fill="#d91e36" stroke="#fff" stroke-width="2"/>
+                <text id="lblSelect" x="242" y="113" text-anchor="middle" fill="#fff" class="pad-label">−</text>
+              </g>
+              <g class="pad-btn" data-ctrl="home" data-action="inspect-ctrl" data-arg="home" tabindex="0" role="button" aria-label="Home Taste">
+                <circle class="pad-shape" cx="280" cy="136" r="15" fill="#c4b0ff" stroke="#111116" stroke-width="2.5"/>
+                <text x="280" y="140" text-anchor="middle" fill="#111116" class="pad-label">⌂</text>
+              </g>
+              <g class="pad-btn" data-ctrl="start" data-action="inspect-ctrl" data-arg="start" tabindex="0" role="button" aria-label="Plus / Start">
+                <circle class="pad-shape" cx="318" cy="108" r="14" fill="#4ade80" stroke="#111116" stroke-width="2"/>
+                <text id="lblStart" x="318" y="113" text-anchor="middle" fill="#111116" class="pad-label">+</text>
+              </g>
+
+              <g class="pad-btn" data-ctrl="right_stick" data-action="inspect-ctrl" data-arg="right_stick" tabindex="0" role="button" aria-label="Rechter Joystick">
+                <circle class="pad-shape" cx="344" cy="186" r="30" fill="#14141d" stroke="#38e8f8" stroke-width="3"/>
+                <circle cx="344" cy="186" r="18" fill="#2f2e42" stroke="#111116" stroke-width="2"/>
+                <text x="344" y="190" text-anchor="middle" fill="#fff" class="pad-label">RS</text>
+                <line id="vecRUp" x1="344" y1="152" x2="344" y2="136" stroke="#e62e83" stroke-width="3" stroke-linecap="round"/>
+                <line id="vecRDown" x1="344" y1="220" x2="344" y2="236" stroke="#e62e83" stroke-width="3" stroke-linecap="round"/>
+                <line id="vecRLeft" x1="310" y1="186" x2="294" y2="186" stroke="#e62e83" stroke-width="3" stroke-linecap="round"/>
+                <line id="vecRRight" x1="378" y1="186" x2="394" y2="186" stroke="#e62e83" stroke-width="3" stroke-linecap="round"/>
+              </g>
+
+              <g class="pad-btn" data-ctrl="north" data-action="inspect-ctrl" data-arg="north" tabindex="0" role="button" aria-label="Obere Aktionstaste">
+                <circle class="pad-shape" cx="412" cy="96" r="18" fill="#ffe14d" stroke="#111116" stroke-width="2.5"/>
+                <text id="lblNorth" x="412" y="101" text-anchor="middle" fill="#111116" class="pad-label">X</text>
+              </g>
+              <g class="pad-btn" data-ctrl="west" data-action="inspect-ctrl" data-arg="west" tabindex="0" role="button" aria-label="Linke Aktionstaste">
+                <circle class="pad-shape" cx="378" cy="128" r="18" fill="#38e8f8" stroke="#111116" stroke-width="2.5"/>
+                <text id="lblWest" x="378" y="133" text-anchor="middle" fill="#111116" class="pad-label">Y</text>
+              </g>
+              <g class="pad-btn" data-ctrl="east" data-action="inspect-ctrl" data-arg="east" tabindex="0" role="button" aria-label="Rechte Aktionstaste">
+                <circle class="pad-shape" cx="446" cy="128" r="18" fill="#e62e83" stroke="#111116" stroke-width="2.5"/>
+                <text id="lblEast" x="446" y="133" text-anchor="middle" fill="#fff" class="pad-label">A</text>
+              </g>
+              <g class="pad-btn" data-ctrl="south" data-action="inspect-ctrl" data-arg="south" tabindex="0" role="button" aria-label="Untere Aktionstaste">
+                <circle class="pad-shape" cx="412" cy="160" r="18" fill="#4ade80" stroke="#111116" stroke-width="2.5"/>
+                <text id="lblSouth" x="412" y="165" text-anchor="middle" fill="#111116" class="pad-label">B</text>
+              </g>
+            </svg>
+
+            <svg id="padSvgTop" class="pad-svg" viewBox="0 0 560 220" style="display:none" role="img" aria-label="Interaktive Controller Oberseite">
+              <rect x="65" y="72" width="430" height="96" rx="34" fill="#232234" stroke="#111116" stroke-width="5"/>
+              <g class="pad-btn" data-ctrl="lt" data-action="inspect-ctrl" data-arg="lt" tabindex="0" role="button" aria-label="Linker Trigger ZL/LT">
+                <rect class="pad-shape" x="92" y="24" width="115" height="44" rx="14" fill="#e62e83" stroke="#111116" stroke-width="3"/>
+                <text id="lblLt" x="150" y="51" text-anchor="middle" fill="#fff" class="pad-label">ZL (Schnabel)</text>
+              </g>
+              <g class="pad-btn" data-ctrl="lb" data-action="inspect-ctrl" data-arg="lb" tabindex="0" role="button" aria-label="Linke Schultertaste L/LB">
+                <rect class="pad-shape" x="88" y="84" width="128" height="36" rx="12" fill="#38e8f8" stroke="#111116" stroke-width="3"/>
+                <text id="lblLb" x="152" y="107" text-anchor="middle" fill="#111116" class="pad-label">L (Belegbar)</text>
+              </g>
+              <rect x="256" y="78" width="48" height="18" rx="6" fill="#111116" stroke="#888" stroke-width="2"/>
+              <text x="280" y="114" text-anchor="middle" fill="#bfb8d6" class="pad-label">USB-C</text>
+              <g class="pad-btn" data-ctrl="sync" data-action="inspect-ctrl" data-arg="sync" tabindex="0" role="button" aria-label="Bluetooth Sync Taste">
+                <circle class="pad-shape" cx="232" cy="88" r="13" fill="#ffe14d" stroke="#111116" stroke-width="2.5"/>
+                <text x="232" y="92" text-anchor="middle" fill="#111116" class="pad-label">⇄</text>
+              </g>
+              <g class="pad-btn" data-ctrl="rt" data-action="inspect-ctrl" data-arg="rt" tabindex="0" role="button" aria-label="Rechter Trigger ZR/RT">
+                <rect class="pad-shape" x="353" y="24" width="115" height="44" rx="14" fill="#e62e83" stroke="#111116" stroke-width="3"/>
+                <text id="lblRt" x="410" y="51" text-anchor="middle" fill="#fff" class="pad-label">ZR (Quak)</text>
+              </g>
+              <g class="pad-btn" data-ctrl="rb" data-action="inspect-ctrl" data-arg="rb" tabindex="0" role="button" aria-label="Rechte Schultertaste R/RB">
+                <rect class="pad-shape" x="344" y="84" width="128" height="36" rx="12" fill="#4ade80" stroke="#111116" stroke-width="3"/>
+                <text id="lblRb" x="408" y="107" text-anchor="middle" fill="#111116" class="pad-label">R (Belegbar)</text>
+              </g>
+            </svg>
+
+            <div id="padDetailGrid" class="grid3" style="display:none;text-align:left"></div>
+          </div>
+
+          <div id="ctrlInspector" class="bubble" style="font-size:13px;margin-top:10px">
+            Fahre mit der Maus über eine Taste, wähle sie per Tab-Taste oder klicke sie an, um Kurz-/Langdruck &amp; Kombos zu sehen.
+          </div>
+
+          <h3>4 Steuerkreuz-Modi &amp; Live-Joystick-Vektoren</h3>
+          <div id="dpadModeBtns" class="row" style="margin-top:4px"></div>
+          <div id="dpadModeDetail" class="hint-box"></div>
+        </div>
+      </div>
+
+      <div style="display:grid;gap:16px">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <h2 style="margin:0">🔧 <span data-i18n="controller.config_title">Tastenbelegung</span></h2>
+            <button type="button" class="sm" data-action="reset-pad-bindings">↺ <span data-i18n="controller.reset_all">Alle Belegungen zurücksetzen</span></button>
+          </div>
+          <div id="padMissingWarn" class="hint-box" style="display:none;border-color:#d91e36"></div>
+          <div id="padBindingsRows" style="display:grid;gap:8px;margin-top:10px"></div>
+          <div class="hint-box" style="font-size:12px">
+            🔒 <strong>Geschützte Sicherheitstasten:</strong> <code>+ (Start)</code>, <code>− (Select)</code>, <code>ZL/LT</code>, <code>ZR/RT</code>, <code>Steuerkreuz</code>, <code>Home</code> &amp; <code>Sync</code> sind fest geschützt.
+          </div>
+
+          <h3>Controller-Profile (Pre-Check · Backup · Rücklesen · Rollback)</h3>
+          <div id="padProfileBtns" class="row" style="margin-top:4px"></div>
+          <div class="row">
+            <input id="newProfileName" style="flex:1" placeholder="Neues eigenes Profil speichern…">
+            <button type="button" class="sticker-2 sm" data-action="save-pad-profile">Profil sichern</button>
+          </div>
+          <div id="padConfigStatus" class="hint-box">Wähle ein Profil oder ändere eine der 6 belegbaren Tasten.</div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <h2 style="margin:0">📖 14 „Wie funktioniert das?“-Anleitungen (100 % offline)</h2>
+            <input id="guideSearch" placeholder="Anleitung filtern…" style="width:185px" data-input-action="filter-guides">
+          </div>
+          <div id="guidesContainer" style="display:grid;gap:7px;margin-top:10px;max-height:430px;overflow:auto"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ TAB 5: UNIFIED EINSTELLUNGEN (12 BEREICHE · WERKSTATT INTEGRIERT) ══════════════════ -->
+  <section id="tab-einstellungen" class="tab">
+    <div class="settings-layout">
+      <div class="card" style="padding:12px">
+        <h2>⚙ <span data-i18n="settings.title">Einstellungen</span></h2>
+        <div id="settingsLangBar" style="margin-bottom:10px;padding:8px;border:2px solid var(--border);border-radius:10px;background:var(--surface-2)">
+          <div style="font-size:11.5px;font-weight:900;text-transform:uppercase;margin-bottom:5px" data-i18n="settings.language_title">App-Sprache</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            <button type="button" class="sm lang-pill" data-action="set-lang" data-lang="de">DE</button>
+            <button type="button" class="sm lang-pill" data-action="set-lang" data-lang="en">EN</button>
+            <button type="button" class="sm lang-pill" data-action="set-lang" data-lang="fr">FR</button>
+            <button type="button" class="sm lang-pill" data-action="set-lang" data-lang="es">ES</button>
+            <button type="button" class="sm lang-pill" data-action="set-lang" data-lang="zh">ZH</button>
+          </div>
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;margin-bottom:8px">
+          <input type="checkbox" id="chkExpertParams" data-change-action="toggle-expert-mode">
+          <span data-i18n="settings.expert_mode">Expertenmodus</span>
+        </label>
+        <div id="settingsRail" class="rail"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <h2 id="settingsSectionTitle" style="margin:0">Einstellungen</h2>
+          <span id="settingsDuckBadge" class="pill c1">Aktive Ente</span>
+        </div>
+        <div id="settingsConflictsBox" class="hint-box" style="display:none;border-color:#d91e36"></div>
+        <div id="settingsFeedbackBox" class="hint-box" style="display:none"></div>
+
+        <!-- Schema Sections 1-8 rendered here -->
+        <div id="settingsPanelBody" style="display:grid;gap:10px;margin-top:10px"></div>
+
+        <!-- Inline Section 9: Verbindung, Multi-Duck, WLAN, QR & 3-Port Dashboard -->
+        <div id="settingsPane-v3_connect" class="inline-settings-pane">
+          <div class="setting-row">
+            <strong>Gespeicherte Enten (Multi-Duck Isolation)</strong>
+            <ul id="settingsDucksList" class="clean"></ul>
+            <div class="row">
+              <button type="button" class="primary sm" data-action="open-add-duck">+ Neue Ente</button>
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="setting-row">
+              <h3>1 · Ente im WLAN finden (mDNS &amp; LAN-Scan)</h3>
+              <div class="row">
+                <button type="button" class="primary sm" data-action="discover-ducks">🔍 Enten im WLAN suchen</button>
+                <input id="duckName" placeholder="duck-xxxx" style="width:125px">
+                <input id="duckIp" placeholder="192.168.x.x" style="width:130px">
+                <button type="button" class="sticker-2 sm" data-action="connect-duck">Setzen</button>
+              </div>
+              <div id="discoverStatus" style="font-size:12px;color:var(--muted);margin-top:4px;font-weight:700"></div>
+              <ul id="discoveredDucksList" class="clean"></ul>
+            </div>
+
+            <div class="setting-row">
+              <h3>2 · QR-Setup-Code (Webcam / Foto / Manuell)</h3>
+              <div id="setupCodeBadge" class="pill warn" style="width:fit-content">Setup-Code: Noch nicht gespeichert</div>
+              <div class="row" style="margin-top:4px">
+                <button type="button" class="sticker-2 sm" id="btnQrCam" data-action="toggle-qr-cam">📷 Webcam starten</button>
+                <button type="button" class="sticker-1 sm" id="btnQrSnap" style="display:none" data-action="snap-qr-cam">📸 QR aus Webcam lesen</button>
+                <input id="qrPhotoFile" type="file" accept="image/*" style="flex:1" data-change-action="decode-qr-photo">
+              </div>
+              <video id="qrVideo" autoplay playsinline muted style="display:none;width:100%;max-height:170px;margin-top:8px;border:2px solid var(--border);border-radius:10px;background:#000"></video>
+              <div class="row">
+                <input id="setupCodeInput" type="password" style="flex:1" placeholder="md1:<robot_id>:<64-Hex-Zeichen>">
+                <button type="button" class="primary sm" data-action="save-pairing">Koppeln &amp; prüfen</button>
+              </div>
+              <div id="qrStatus" style="font-size:12px;font-weight:700;margin-top:4px"></div>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+              <h3 style="margin:0">3 · Live 3-Port Dashboard (9444 · 9443 · 9446)</h3>
+              <div style="display:flex;gap:8px">
+                <button type="button" class="sticker-2 sm" data-action="probe-ports" data-arg="0">Ports prüfen</button>
+                <button type="button" class="primary sm" data-action="probe-ports" data-arg="1">Ports + Noise-Handshake testen</button>
+              </div>
+            </div>
+            <div class="grid3">
+              <div class="port-tile">
+                <strong>Port 9444 · Steuerung</strong>
+                <span id="portBadge9444" class="pill warn">Ungeprüft</span>
+                <small id="portMeta9444">Wi-Fi RPC-Lane (Noise NNpsk0)</small>
+              </div>
+              <div class="port-tile">
+                <strong>Port 9443 · Live-Kamera</strong>
+                <span id="portBadge9443" class="pill warn">Ungeprüft</span>
+                <small id="portMeta9443">mediad WebRTC-Gateway</small>
+              </div>
+              <div class="port-tile">
+                <strong>Port 9446 · Audio-Bridge</strong>
+                <span id="portBadge9446" class="pill warn">Ungeprüft</span>
+                <small id="portMeta9446">Enten-Mikro &amp; Lautsprecher</small>
+              </div>
+            </div>
+            <div id="portHintsBox" class="hint-box">Klicke auf „Ports prüfen“, um Steuerung (9444), Kamera (9443) und Audio-Bridge (9446) zu testen.</div>
+          </div>
+        </div>
+
+        <!-- Inline Section 10: 8-Provider AI Hub, Local Model Downloader & Split Modality Routing -->
+        <div id="settingsPane-v3_providers" class="inline-settings-pane">
+          <div class="setting-row" id="localModelDownloaderCard">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <h3 style="margin:0">📦 Lokale Modelle direkt laden &amp; automatisch einbinden (nach Freigabe)</h3>
+              <button type="button" class="sticker-2 sm" data-action="refresh-local-models">🔄 Status &amp; Runtimes prüfen</button>
+            </div>
+            <div id="localRuntimeBadges" class="row" style="margin-top:4px">
+              <span class="pill warn">Ollama: prüfe…</span>
+              <span class="pill warn">LM Studio: prüfe…</span>
+            </div>
+            <div class="hint-box" style="margin-top:6px">
+              <label style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px">
+                <input type="checkbox" id="chkLocalModelConsent">
+                <span>Ich gebe den lokalen Modell-Download frei (SFace 128-D ONNX von GitHub/OpenCV Zoo bzw. lokaler Ollama-Pull; kein automatischer Download ohne Freigabe).</span>
+              </label>
+            </div>
+            <div id="localModelsGrid" class="grid2" style="margin-top:8px"></div>
+            <div id="localModelsStatusBox" class="hint-box">Wähle oben die Download-Freigabe und lade lokale Modelle (Gemma 4, Qwen 2.5, SFace ONNX) mit 1 Klick.</div>
+          </div>
+
+          <div class="grid2">
+            <div class="setting-row">
+              <h3>Multi-Provider Hub (Alle 8 Provider · 7 Netzwerk + On-Device Info)</h3>
+              <div class="row" style="margin-top:0">
+                <label><input type="checkbox" id="chkAllowCloud" data-change-action="toggle-bool" data-field="allow_cloud"> Cloud-Anbieter erlauben (Opt-In)</label>
+                <label><input type="checkbox" id="chkDev" data-change-action="toggle-bool" data-field="dev_mode"> Entwicklungsmodus</label>
+              </div>
+              <div class="row">
+                <select id="hubProvider" style="flex:1" data-change-action="hub-provider-change">
+                  <option value="local_lan">Lokal / LAN-Server (Ollama, LM Studio, llama.cpp, vLLM)</option>
+                  <option value="gemini">Cloud · Google Gemini</option>
+                  <option value="openai">Cloud · OpenAI</option>
+                  <option value="anthropic">Cloud · Anthropic Claude</option>
+                  <option value="openrouter">Cloud · OpenRouter</option>
+                  <option value="groq">Cloud · Groq</option>
+                  <option value="mistral">Cloud · Mistral AI</option>
+                </select>
+              </div>
+              <div id="hubProviderNotes" style="font-size:12px;color:var(--muted);margin-top:4px"></div>
+              <div class="row">
+                <input id="hubBaseUrl" style="flex:1" placeholder="https://... oder http://127.0.0.1:11434/v1">
+                <button type="button" class="sm" data-action="save-provider-cfg">URL speichern</button>
+              </div>
+              <div class="row">
+                <input id="hubApiKey" type="password" style="flex:1" placeholder="API-Key für gewählten Provider (DPAPI-Tresor)">
+                <button type="button" class="primary sm" data-action="save-hub-key">Key sichern</button>
+              </div>
+              <div id="hubKeyStatus" style="font-size:12px;font-weight:700;margin-top:4px"></div>
+              <div class="row">
+                <button type="button" class="sticker-2 sm" style="flex:1" data-action="fetch-provider-models">⚡ Verbindung testen &amp; Modelle abrufen</button>
+              </div>
+              <div id="hubTestResult" class="hint-box">Wähle einen Provider und klicke auf „Verbindung testen &amp; Modelle abrufen“.</div>
+            </div>
+
+            <div class="setting-row">
+              <h3>Getrenntes Modalitäts-Routing (Audio vs. Sehen)</h3>
+              <div style="font-size:12px;font-weight:800">1 · Audio / Gespräch (Voice &amp; Chat)</div>
+              <div class="row" style="margin-top:4px">
+                <select id="routeChatProv" style="width:140px" data-change-action="populate-route" data-role="chat"></select>
+                <select id="routeChatModel" style="flex:1"></select>
+              </div>
+              <div class="row" style="margin-top:4px">
+                <input id="routeChatCustom" style="flex:1" placeholder="Optional: manuelle Modell-ID überschreiben">
+              </div>
+
+              <div style="font-size:12px;font-weight:800;margin-top:6px">2 · Sehen / Bilderkennung (Vision)</div>
+              <div class="row" style="margin-top:4px">
+                <select id="routeVisionProv" style="width:140px" data-change-action="populate-route" data-role="vision"></select>
+                <select id="routeVisionModel" style="flex:1"></select>
+              </div>
+              <div class="row" style="margin-top:4px">
+                <input id="routeVisionCustom" style="flex:1" placeholder="Optional: manuelle Vision-Modell-ID überschreiben">
+              </div>
+
+              <div style="font-size:12px;font-weight:800;margin-top:6px">3 · Live-Vision-Bridge</div>
+              <div class="row" style="margin-top:4px">
+                <select id="routeVisionBridge" style="flex:1">
+                  <option value="auto">Live-Vision-Bridge: Automatisch</option>
+                  <option value="vision_model_snapshot">Immer separates Vision-Modell per Foto-Snapshot</option>
+                  <option value="native_live">Natives Live-Video (z. B. Gemini Live)</option>
+                  <option value="disabled">Live-Vision deaktiviert</option>
+                </select>
+              </div>
+              <div class="row">
+                <button type="button" class="primary sm" style="flex:1" data-action="save-routing">Routing speichern</button>
+              </div>
+              <div id="routingSummary" class="hint-box"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Section 11: Sicherheit, Betriebsstufen, Sensoren & Prioritäten -->
+        <div id="settingsPane-v3_safety" class="inline-settings-pane">
+          <div class="setting-row">
+            <h3>7-stufige Steuerungspriorität</h3>
+            <div id="settingsPriorityPills" class="row" style="margin-top:4px"></div>
+            <div class="row">
+              <button type="button" id="btnSettingsClearEmergency" class="sticker-1 sm" data-action="clear-emergency" style="display:none">🔓 Not-Halt aufheben</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <h3>Betriebsstufen (1–4), Sensoren &amp; Host-Übergabe</h3>
+            <div class="row">
+              <button type="button" id="btnMic" class="sm" data-action="toggle-sensor" data-arg="mic_enabled">Mikro</button>
+              <button type="button" id="btnCam" class="sm" data-action="toggle-sensor" data-arg="camera_enabled">Kamera</button>
+              <button type="button" id="btnSpk" class="sm" data-action="toggle-sensor" data-arg="speech_enabled">Sprache</button>
+            </div>
+            <div class="row">
+              <select id="levelSel" style="flex:1">
+                <option value="1">Stufe 1 · Diagnose ohne Bewegung</option>
+                <option value="2">Stufe 2 · Begleitmodus im Sitzen</option>
+                <option value="3">Stufe 3 · Beaufsichtigtes Spielen</option>
+                <option value="4">Stufe 4 · Mobilität (separat)</option>
+              </select>
+            </div>
+            <div class="row">
+              <label><input type="checkbox" id="chkFloor"> Boden frei, Aufsicht &amp; Gamepad bereit</label>
+              <button type="button" class="primary sm" data-action="apply-level">Setzen</button>
+            </div>
+            <div class="row">
+              <button type="button" class="sm" data-action="handover" data-arg="release">Steuerung an Smartphone</button>
+              <button type="button" class="sm" data-action="handover" data-arg="take">Auf Windows übernehmen</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Section 12: Diagnose, 1-Klick SSH Audio-Bridge & .mduck Backup/Sync -->
+        <div id="settingsPane-v3_diag" class="inline-settings-pane">
+          <div class="setting-row">
+            <h3>1-Klick SSH Audio-Bridge Assistent (Dauerhaft · Zero-Typing)</h3>
+            <div class="hint-box" style="margin-top:2px">
+              <strong>So geht's in 2 Schritten:</strong><br>
+              1. RESET-Öffnung an der Ente 5 Sek. drücken (bis sie hupt &amp; blau blinkt).<br>
+              2. Auf „Automatisch einrichten“ klicken – SSH-Schlüssel, Benutzer (<code>microduck</code>) und Audio-Brücke werden vollautomatisch eingerichtet!
+            </div>
+            <div class="row" style="margin-top:6px">
+              <span id="sshPort22Badge" class="pill warn">Port 22: ?</span>
+              <span id="sshPort9446Badge" class="pill warn">Port 9446: ?</span>
+              <span id="sshKeyStatusBadge" class="pill c1">SSH-Schlüssel: Automatisch erkannt &amp; gespeichert</span>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button type="button" class="primary" data-action="ssh-auto-install">🚀 Enten-Audio automatisch einrichten (1-Klick)</button>
+              <button type="button" class="sticker-2" data-action="test-duck-speaker">🔊 Test-Ton auf Ente abspielen</button>
+              <button type="button" class="stop sm" data-action="ssh-uninstall">🗑 Audio-Bridge entfernen</button>
+            </div>
+            <div id="sshFpChangedBox" class="hint-box" style="display:none;border-color:#e62e83">
+              <div id="sshFpChangedText" style="font-weight:700;margin-bottom:6px"></div>
+              <button type="button" class="sticker-1 sm" data-action="ssh-accept-fp">🔑 Neuen SSH-Schlüssel nach Firmware-Update übernehmen</button>
+            </div>
+            <div id="sshStatus" class="hint-box">Bereit: Installiert die Audio-Bridge nach SHA-256- &amp; --self-test-Prüfung dauerhaft (mit automatischem /run/-Fallback) und testet den Enten-Lautsprecher direkt.</div>
+            <details id="sshAdvancedDetails" class="guide-item" style="margin-top:8px">
+              <summary>⚙ Erweitert (nur bei geändertem SSH-Passwort oder Fingerabdruck-Prüfung)</summary>
+              <div class="row" style="margin-top:8px">
+                <button type="button" class="sticker-1 sm" data-action="ssh-poll22">1. Port 22 prüfen</button>
+                <button type="button" class="sticker-2 sm" data-action="ssh-fingerprint">2. Fingerprint abrufen (TOFU)</button>
+              </div>
+              <div class="row">
+                <input id="sshFingerprint" class="mono" style="flex:1" placeholder="SHA256:... (optional – wird sonst automatisch gespeichert)">
+              </div>
+              <div class="row">
+                <input id="sshUser" value="microduck" placeholder="SSH-Benutzer" style="width:125px">
+                <input id="sshPass" type="password" placeholder="Optionales SSH-Passwort (Standard: microduck)" style="flex:1">
+                <input id="sshBinPath" placeholder="Automatisch erkannt" style="flex:1">
+              </div>
+              <div class="row">
+                <button type="button" class="sm primary" data-action="ssh-install">Mit erweiterten Angaben installieren</button>
+              </div>
+            </details>
+          </div>
+
+          <div class="setting-row">
+            <h3>Gerätewechsel Windows ↔ Smartphone (.mduck verschlüsseltes Backup)</h3>
+            <p style="font-size:12px;margin:0;color:var(--muted)">API-Keys aller 7 Provider, Setup-Code &amp; biometrische Gesichtsprofile werden niemals exportiert.</p>
+            <div class="row">
+              <input id="syncPass" type="password" style="flex:1" placeholder="Passwort (mind. 6 Zeichen)">
+              <button type="button" class="primary sm" data-action="sync-export">Export</button>
+              <button type="button" class="sm" data-action="sync-import" data-arg="preview">Vorschau</button>
+              <button type="button" class="sm" data-action="sync-import" data-arg="apply">Import</button>
+            </div>
+            <textarea id="syncData" rows="2" style="width:100%;margin-top:6px" placeholder="Verschlüsseltes .mduck-Paket"></textarea>
+            <div id="syncOut" style="font-size:12px;margin-top:4px"></div>
+          </div>
+
+          <div class="setting-row">
+            <h3>robotctl Konfiguration &amp; Offline-Hilfe</h3>
+            <div id="settingsSshListCmd" class="mono" style="padding:8px;background:var(--surface);border-radius:8px;border:1px solid var(--border)">robotctl configure --list --json</div>
+            <div class="row">
+              <button type="button" class="sticker-4 sm" data-action="open-help">? Offline-Hilfe &amp; Fehlerbehebung</button>
+              <button type="button" class="sm" data-action="start-tutorial">📖 5-Schritte-Tutorial erneut starten</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ TAB 6: SPIELEN + v4.0 SPRACHSPIELE & 3D-SPIELZEUG ══════════════════ -->
+  <section id="tab-spielen" class="tab">
+    <div class="grid2">
+      <div class="card">
+        <h2 data-i18n="play.modes_title">Spielmodi</h2>
+        <div class="row">
+          <button type="button" class="sticker-4" data-action="run-builtin-skill" data-arg="theremin">Theremin</button>
+          <button type="button" class="sticker-3" data-action="run-builtin-skill" data-arg="laser">Laser folgen</button>
+          <button type="button" class="sticker-1" data-action="run-builtin-skill" data-arg="soccer">Fußball</button>
+          <button type="button" class="sticker-2" data-action="run-builtin-skill" data-arg="soccer_auto">Fußball Auto</button>
+          <button type="button" class="sticker-2" data-action="run-builtin-skill" data-arg="happy">Freuen</button>
+          <button type="button" class="sticker-4" data-action="run-builtin-skill" data-arg="autonomous">Autonom</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="play.games_title">Interaktive Spiele</h2>
+        <div class="row">
+          <button type="button" class="sticker-1" data-action="game-whats-missing-start">1 · <span data-i18n="play.game_missing">Was fehlt?</span></button>
+          <button type="button" data-action="game-whats-missing-eval">Prüfen</button>
+          <button type="button" class="sticker-2" data-action="game-find-mug">2 · <span data-i18n="play.game_mug">Finde die Tasse</span></button>
+          <button type="button" class="sticker-3" data-action="game-copy-me">3 · <span data-i18n="play.game_copy">Nachmacher</span></button>
+          <button type="button" class="sticker-4" data-action="duflex-probe">DuFlex-Neugier</button>
+        </div>
+        <div id="gameBox" class="bubble" style="font-size:13px">Wähle ein Spiel zum Starten!</div>
+      </div>
+    </div>
+
+    <!-- v4.0 Speech Play & Bambu Lab A1 3D-Printed Toys Card -->
+    <div class="card" id="speechPlayCard">
+      <h2>🗣 Sprachspiele &amp; 3D-Spielzeug (Bambu Lab A1)</h2>
+      <div class="row" style="margin-top:4px">
+        <span class="toy-badge"><span class="toy-swatch" style="background:#e11d48"></span>Roter Würfel (red_cube)</span>
+        <span class="toy-badge"><span class="toy-swatch" style="background:#2563eb"></span>Blauer Becher (blue_cup)</span>
+        <span class="toy-badge"><span class="toy-swatch" style="background:#eab308"></span>Gelber Stern (yellow_star)</span>
+        <span class="toy-badge"><span class="toy-swatch" style="background:#16a34a"></span>Grüner Ring (green_ring)</span>
+      </div>
+      <div class="row">
+        <button type="button" class="sticker-1 sm" data-action="speech-play-start" data-arg="vocab_explorer">1 · Wortschatz-Entdecker</button>
+        <button type="button" class="sticker-2 sm" data-action="speech-play-start" data-arg="verbal_instructions">2 · Hör- &amp; Mitmach-Aufgaben</button>
+        <button type="button" class="sticker-3 sm" data-action="speech-play-start" data-arg="story_starter">3 · Geschichten-Starter</button>
+        <button type="button" class="sticker-4 sm" data-action="speech-play-start" data-arg="memory_3d">4 · 3D-Spielzeug-Memory</button>
+        <button type="button" class="primary sm" id="btnSpeechPlayNext" data-action="speech-play-next">Nächste Aufgabe →</button>
+      </div>
+      <div id="speechPlayPromptBox" class="bubble" style="font-size:14px">Wähle eine der 4 spielerischen Sprach-Aktivitäten (5 Sprachen: DE / EN / FR / ES / ZH).</div>
+      <div id="speechPlayDisclaimer" class="hint-box" style="font-size:12px">
+        Hinweis: Spielerische Sprach- &amp; Mitmach-Aktivitäten zur Unterhaltung — kein Medizinprodukt und kein Ersatz für professionelle Logopädie oder Therapie.
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ TAB 7: GEDÄCHTNIS + v4.0 EPISODES & OFFLINE VISION ══════════════════ -->
+  <section id="tab-merken" class="tab">
+    <div class="grid2">
+      <!-- v4.0 Episodic Memory Timeline Card -->
+      <div class="card" id="episodicMemoryCard">
+        <h2>📖 Gemeinsame Erlebnisse (Episodisches Gedächtnis)</h2>
+        <div class="hint-box" style="margin-top:4px;font-size:12px">
+          Anti-Halluzinations-Garantie: Die Ente bezieht sich nur auf echt gespeicherte Episoden und erfindet niemals gemeinsame Erlebnisse.
+        </div>
+        <div class="row">
+          <input id="epSummary" style="flex:2;min-width:190px" placeholder="Was habt ihr zusammen erlebt?">
+          <input id="epPerson" style="width:120px" placeholder="Person (opt.)">
+        </div>
+        <div class="row">
+          <input id="epObject" style="flex:1" placeholder="Objekt / Spielzeug (opt.)">
+          <input id="epMood" style="width:130px" placeholder="Stimmung (opt.)">
+          <button type="button" class="primary sm" data-action="add-episode">+ Erlebnis merken</button>
+        </div>
+        <ul id="episodesList" class="clean"></ul>
+      </div>
+
+      <!-- v4.0 100% Offline 96-D Visual Object Recognition Card -->
+      <div class="card" id="visualObjectCard">
+        <h2>👁 Visuelle Objekterkennung (100 % Offline · 96-D HSV+Edge)</h2>
+        <div class="row">
+          <input id="visObjLabel" style="flex:1" placeholder="Optional: als neues Objekt einlernen (Name)">
+          <input id="visObjFile" type="file" accept="image/*" style="flex:1" data-change-action="recognize-vis-photo">
+        </div>
+        <div class="row">
+          <span style="font-size:12px;font-weight:800">Bambu Lab A1 3D-Test:</span>
+          <button type="button" class="sm" data-action="recognize-bambu" data-arg="red_cube">🟥 Roter Würfel</button>
+          <button type="button" class="sm" data-action="recognize-bambu" data-arg="blue_cup">🟦 Blauer Becher</button>
+          <button type="button" class="sm" data-action="recognize-bambu" data-arg="yellow_star">🟨 Gelber Stern</button>
+          <button type="button" class="sm" data-action="recognize-bambu" data-arg="green_ring">🟩 Grüner Ring</button>
+        </div>
+        <div id="visObjResult" class="bubble" style="font-size:13px">Lade ein Foto hoch oder teste einen der 4 Bambu Lab A1 3D-Spielsteine (100 % offline).</div>
+        <ul id="visObjList" class="clean"></ul>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Vertraute Menschen (SFace 128-D · 100 % lokal)</h2>
+        <div class="row">
+          <label><input type="checkbox" id="chkPersonRec" data-change-action="toggle-bool" data-field="person_recognition_enabled"> Erkennung aktiv</label>
+          <label><input type="checkbox" id="chkGuest" data-change-action="toggle-bool" data-field="guest_mode"> Gastmodus</label>
+        </div>
+        <div class="row">
+          <input id="personName" value="" placeholder="Name eingeben" style="width:160px">
+          <label><input type="checkbox" id="chkConsent"> Einwilligung</label>
+        </div>
+        <div class="row">
+          <input id="personPhotoFiles" type="file" accept="image/*" multiple style="flex:1">
+          <button type="button" class="primary" data-action="train-person-photos">+ Fotos einlernen</button>
+        </div>
+        <div class="row">
+          <input id="testPhotoFile" type="file" accept="image/*" style="flex:1">
+          <button type="button" class="sticker-2" data-action="test-person-photo">Wer ist das?</button>
+        </div>
+        <div id="faceStatus" style="font-size:12px;font-weight:700;margin-top:6px"></div>
+        <ul id="personList" class="clean"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Gelernte Tricks (z. B. „Professor“)</h2>
+        <div class="row">
+          <input id="rPhrase" value="Professor" style="width:130px" placeholder="Wort">
+          <input id="rActions" value="head_tilt,nod" style="flex:1" placeholder="Aktionen (max 3)">
+          <button type="button" class="primary" data-action="propose-routine">Vorschau</button>
+          <button type="button" class="sticker-2" data-action="utterance" data-arg="Genau so">„Genau so“</button>
+        </div>
+        <ul id="routineList" class="clean"></ul>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2 data-i18n="memory.objects_title">Bekannte Objekte</h2>
+        <div class="row">
+          <input id="objLabel" style="flex:1" placeholder="Gegenstand / Tasse">
+          <select id="objCat">
+            <option value="alltag">Alltag</option>
+            <option value="tasse">Gegenstand / Tasse</option>
+            <option value="spielzeug_3d">3D-Druck / Spielzeug</option>
+          </select>
+          <button type="button" class="primary" data-action="learn-object" data-i18n="memory.save_object">Objekt speichern</button>
+        </div>
+        <ul id="objList" class="clean"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Explizite Notizen &amp; Orte</h2>
+        <div class="row">
+          <select id="memKind">
+            <option value="episodic">Erlebnis</option>
+            <option value="social">Sozial</option>
+            <option value="spatial">Ort</option>
+            <option value="emotional">Vorliebe</option>
+          </select>
+          <input id="memText" style="flex:1" placeholder="Echte Erinnerung speichern…">
+          <button type="button" class="primary" data-action="add-memory">Speichern</button>
+        </div>
+        <ul id="memList" class="clean"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- SKILL DETAIL MODAL (12-Step Install Progress + Hardware Badge + Community Gate) -->
+<dialog id="skillDetailDialog" closedby="any" aria-labelledby="sdTitle">
+  <div class="dialog-inner">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h1 id="sdTitle" style="margin:0;font:900 19px/1.2 Impact,'Arial Black',sans-serif;text-transform:uppercase">Skill-Details</h1>
+      <button type="button" class="sticker-1 sm" data-action="close-dialog" data-arg="skillDetailDialog">Schließen</button>
+    </div>
+    <div id="sdBadges" class="row"></div>
+    <div id="sdDesc" class="bubble" style="font-size:13.5px"></div>
+    <div id="sdPreviewBox" class="hint-box"></div>
+    <div id="sdMetaGrid" class="grid3" style="margin-top:10px"></div>
+    <div id="sdCommunityGate" class="hint-box" style="display:none;border-color:#e62e83">
+      <label style="display:flex;align-items:center;gap:8px;font-weight:800">
+        <input type="checkbox" id="chkCommunityApprove">
+        <span>Ich habe geprüft, dass dies ein Community-Skill ist, und gebe die Installation ausdrücklich frei (keine automatische Ausführung).</span>
+      </label>
+    </div>
+    <div class="row">
+      <button type="button" id="btnSdInstall" class="primary" data-action="install-detail-skill">⬇ <span data-i18n="skills.install">Installieren</span> (12)</button>
+      <a id="btnSdPollenSim" class="btn-link sticker-2" href="https://huggingface.co/spaces/pollen-robotics/microduck-simulator" target="_blank" rel="noopener noreferrer">🧪 <span data-i18n="skills.open_pollen_simulator">Im Pollen Browser-Simulator testen</span></a>
+      <button type="button" id="btnSdRemove" class="stop" style="display:none" data-action="remove-detail-skill">🗑 <span data-i18n="skills.uninstall">Entfernen</span></button>
+    </div>
+    <ul id="installProgressList" class="clean"></ul>
+  </div>
+</dialog>
+
+<!-- ADD MULTI-DUCK MODAL -->
+<dialog id="addDuckDialog" closedby="any" aria-labelledby="addDuckTitle">
+  <div class="dialog-inner">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h1 id="addDuckTitle" style="margin:0;font:900 18px/1.2 Impact,'Arial Black',sans-serif;text-transform:uppercase">🦆 Neue Ente speichern</h1>
+      <button type="button" class="sm" data-action="close-dialog" data-arg="addDuckDialog">Schließen</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted)">Jede Ente erhält streng isolierte Einstellungen, Favoriten, Skills, Controller-Profile und Abläufe.</p>
+    <div class="row"><input id="newDuckName" style="flex:1" placeholder="Name (z. B. Wohnzimmer-Ente)"></div>
+    <div class="row">
+      <input id="newDuckIp" style="flex:1" placeholder="LAN-IP (z. B. 192.168.1.42)">
+      <input id="newDuckSerial" style="flex:1" placeholder="Seriennummer (optional)">
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="newDuckSim"> Als Simulations-Ente anlegen</label>
+    </div>
+    <div class="row">
+      <button type="button" class="primary" data-action="save-new-duck">Ente anlegen &amp; auswählen</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- FIRST-RUN TUTORIAL MODAL (Step 0 Language Picker + 5 Onboarding Steps) -->
+<dialog id="onboardingDialog" closedby="any" aria-labelledby="onbTitle">
+  <div class="dialog-inner">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h1 id="onbTitle" style="margin:0;font:900 18px/1.2 Impact,'Arial Black',sans-serif;text-transform:uppercase" data-i18n="onboarding.step0_title">Sprache wählen</h1>
+      <span id="onbBadge" class="pill c1">Schritt 0 / 5</span>
+    </div>
+    <div id="onbDots" class="step-dots"></div>
+    <div id="onbLangPicker" class="hint-box" style="margin-top:8px">
+      <div style="font-weight:800;font-size:13px" data-i18n="onboarding.step0_subtitle">Du kannst die Sprache jederzeit in den Einstellungen ändern.</div>
+      <div class="onb-lang-grid">
+        <button type="button" class="onb-lang-btn" data-action="set-lang" data-lang="de">🇩🇪 Deutsch</button>
+        <button type="button" class="onb-lang-btn" data-action="set-lang" data-lang="en">🇬🇧 English</button>
+        <button type="button" class="onb-lang-btn" data-action="set-lang" data-lang="fr">🇫🇷 Français</button>
+        <button type="button" class="onb-lang-btn" data-action="set-lang" data-lang="es">🇪🇸 Español</button>
+        <button type="button" class="onb-lang-btn" data-action="set-lang" data-lang="zh">🇨🇳 中文</button>
+      </div>
+    </div>
+    <div id="onbBody" class="bubble" style="font-size:14px;line-height:1.55"></div>
+    <div id="onbTip" class="hint-box"></div>
+    <div class="row" style="justify-content:space-between;margin-top:16px">
+      <button type="button" data-action="finish-tutorial" data-i18n="onboarding.btn_skip">Überspringen</button>
+      <div style="display:flex;gap:8px">
+        <button type="button" id="btnOnbPrev" data-action="step-tutorial" data-arg="-1">← <span data-i18n="onboarding.btn_back">Zurück</span></button>
+        <button type="button" id="btnOnbAction" class="sticker-2" style="display:none" data-action="tutorial-shortcut">Jetzt öffnen</button>
+        <button type="button" id="btnOnbNext" class="primary" autofocus data-action="step-tutorial" data-arg="1"><span data-i18n="onboarding.btn_next">Weiter</span> →</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- UNIFIED OFFLINE HELP & TROUBLESHOOTING CENTER -->
+<dialog id="helpCenterDialog" closedby="any" aria-labelledby="helpCenterTitle">
+  <div class="dialog-inner">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <h1 id="helpCenterTitle" style="margin:0;font:900 20px/1.15 Impact,'Arial Black',sans-serif;text-transform:uppercase" data-i18n="help.center_title">Hilfe &amp; Fehlerbehebung</h1>
+        <span class="pill ok" data-i18n="help.offline_badge">Offline verfügbar</span>
+      </div>
+      <button type="button" class="sticker-1 sm" data-action="close-help" data-i18n="common.close">Schließen</button>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:6px 0 10px" data-i18n="help.center_subtitle">100 % Offline-Anleitungen und Schritt-für-Schritt-Lösungen für deine Microduck.</p>
+    <div class="row" style="margin-top:0">
+      <button type="button" class="primary sm" id="btnHelpStartTutorial" data-action="start-tutorial">📖 <span data-i18n="help.start_tutorial">5-Schritte-Tutorial starten</span></button>
+      <button type="button" class="sticker-2 sm" data-action="help-diag">⚡ <span data-i18n="help.run_diagnostics">Live-Diagnose starten</span></button>
+      <input id="helpSearchInput" type="search" style="flex:1;min-width:210px" data-i18n-placeholder="help.search_placeholder" placeholder="Anleitungen oder Symptome suchen..." autofocus>
+    </div>
+    <div class="subtabs" style="margin-top:12px">
+      <button type="button" id="helpTabGuides" class="tab-active sm" data-action="help-tab" data-arg="guides">📖 <span data-i18n="help.tab_guides">Anleitungen</span> <span id="helpGuidesCount" class="pill c1">8</span></button>
+      <button type="button" id="helpTabTroubleshoot" class="sm" data-action="help-tab" data-arg="troubleshoot">🛠 <span data-i18n="help.tab_troubleshoot">Fehlerhilfe</span> <span id="helpTroubleshootCount" class="pill warn">7</span></button>
+    </div>
+    <div id="helpCenterContent" style="display:grid;gap:10px;margin-top:10px"></div>
+  </div>
+</dialog>
+
+<!-- GLOBAL TOAST BAR (visible on every tab) -->
+<div id="globalToast" role="status" aria-live="polite">
+  <span id="globalToastMsg"></span>
+  <button type="button" id="globalToastAction" class="sm primary" data-action="toast-action" style="display:none"></button>
+  <button type="button" class="sm" data-action="toast-close" aria-label="Schließen">✕</button>
+</div>
+</body>
+</html>

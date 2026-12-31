@@ -1,0 +1,384 @@
+{
+  "schema_version": 1,
+  "robot": "pollen-robotics/microduck",
+  "sections": [
+    {
+      "id": "attention",
+      "title_de": "Verhalten & Aufmerksamkeit",
+      "icon": "eye",
+      "settings": [
+        {
+          "key": "follow.enabled",
+          "label_de": "Native Verfolgung aktivieren",
+          "description_de": "Schaltet die eingebaute Personen- und Entenverfolgung direkt auf der Microduck ein.",
+          "type": "boolean",
+          "default": false,
+          "transport": "robotd_toml_ssh",
+          "live_apply": true,
+          "requires_detector": "person"
+        },
+        {
+          "key": "follow.target",
+          "label_de": "Beobachtungsziel",
+          "description_de": "Bestimmt, ob deine Ente auf Menschen, andere Enten oder beides achtet.",
+          "type": "enum",
+          "options": [
+            {"value": "person", "label_de": "Personen"},
+            {"value": "duck", "label_de": "Andere Enten"},
+            {"value": "any", "label_de": "Personen & Enten"}
+          ],
+          "default": "person",
+          "transport": "robotd_toml_ssh",
+          "live_apply": true
+        },
+        {
+          "key": "follow.head",
+          "label_de": "Kopf nachführen",
+          "description_de": "Dreht und neigt den Kopf sanft in Richtung der beobachteten Person oder Ente.",
+          "type": "boolean",
+          "default": true,
+          "transport": "robotd_toml_ssh",
+          "live_apply": true
+        },
+        {
+          "key": "follow.walk",
+          "label_de": "Automatisches Hinterherlaufen",
+          "description_de": "Lässt die Ente dem Ziel aktiv hinterherlaufen. Standardmäßig aus – nur auf freiem Boden aktivieren!",
+          "type": "boolean",
+          "default": false,
+          "safety_confirm": true,
+          "transport": "robotd_toml_ssh",
+          "live_apply": true
+        },
+        {
+          "key": "follow.person_stop_m",
+          "label_de": "Abstand zu Personen",
+          "description_de": "Wie nah die Ente beim Hinterherlaufen an eine Person herangeht, bevor sie anhält.",
+          "type": "float",
+          "unit": "m",
+          "min": 0.20,
+          "max": 1.20,
+          "step": 0.05,
+          "default": 0.30,
+          "transport": "robotd_toml_ssh",
+          "live_apply": true
+        },
+        {
+          "key": "follow.max_range_m",
+          "label_de": "Maximale Erkennungsdistanz",
+          "description_de": "Weiter entfernte Personen oder Enten werden ignoriert.",
+          "type": "float",
+          "unit": "m",
+          "min": 0.8,
+          "max": 5.0,
+          "step": 0.2,
+          "default": 3.0,
+          "transport": "robotd_toml_ssh",
+          "live_apply": true
+        },
+        {
+          "key": "follow.memory_ms",
+          "label_de": "Aufmerksamkeit nach Sichtverlust",
+          "description_de": "Bestimmt, wie lange sich deine Ente merkt, wo sie dich zuletzt gesehen hat, bevor sie nach jemand anderem sucht.",
+          "type": "int",
+          "unit": "ms",
+          "min": 300,
+          "max": 5000,
+          "step": 100,
+          "default": 1500,
+          "transport": "robotd_toml_ssh",
+          "live_apply": true
+        },
+        {
+          "key": "follow.search_hz",
+          "label_de": "Suchfrequenz",
+          "description_de": "Wie oft pro Sekunde nach einer Person gesucht wird, solange niemand im Bild ist.",
+          "type": "float",
+          "unit": "Hz",
+          "min": 0.5,
+          "max": 5.0,
+          "step": 0.5,
+          "default": 2.0,
+          "transport": "robotd_toml_ssh",
+          "live_apply": true
+        },
+        {
+          "key": "follow.track_hz",
+          "label_de": "Verfolgungsfrequenz",
+          "description_de": "Wie oft pro Sekunde der Blick nachgeführt wird, sobald jemand im Bild ist.",
+          "type": "float",
+          "unit": "Hz",
+          "min": 2.0,
+          "max": 12.0,
+          "step": 1.0,
+          "default": 8.0,
+          "transport": "robotd_toml_ssh",
+          "live_apply": true
+        },
+        {
+          "key": "idle.enabled",
+          "label_de": "Natürliches Umsehen im Leerlauf",
+          "description_de": "Lässt die Ente nach 2 Sekunden Ruhe neugierig umherschauen, atmen und gelegentlich gähnen.",
+          "type": "boolean",
+          "default": true,
+          "transport": "robotd_toml_ssh",
+          "requires_restart": "robotd"
+        }
+      ]
+    },
+    {
+      "id": "camera",
+      "title_de": "Kamera & Wahrnehmung",
+      "icon": "camera",
+      "settings": [
+        {
+          "key": "media.quality",
+          "label_de": "Videoqualität der Live-Kamera",
+          "description_de": "Höhere Auflösung liefert schärfere Bilder, verbraucht aber mehr WLAN-Bandbreite und Rechenleistung.",
+          "type": "enum",
+          "options": [
+            {"value": "360p30", "label_de": "360p · 30 fps (sparsam)"},
+            {"value": "720p15", "label_de": "720p · 15 fps (ausgewogen)"},
+            {"value": "720p30", "label_de": "720p · 30 fps (Standard)"},
+            {"value": "1080p30", "label_de": "1080p · 30 fps (sehr scharf)"}
+          ],
+          "default": "720p30",
+          "transport": "robotd_toml_ssh",
+          "requires_restart": "mediad"
+        },
+        {
+          "key": "app.camera_enabled",
+          "label_de": "Kamera in App aktiv",
+          "description_de": "Steuert, ob Live-Kamerabilder für Blickkontakt und Bilderkennung verwendet werden dürfen.",
+          "type": "boolean",
+          "default": true,
+          "transport": "app_local"
+        },
+        {
+          "key": "app.face_gaze_smoothing",
+          "label_de": "Blick-Glättung (Gesichtserkennung)",
+          "description_de": "Macht Kopfbewegungen beim Anschauen besonders weich und verhindert unruhiges Zittern.",
+          "type": "float",
+          "unit": "",
+          "min": 0.10,
+          "max": 0.85,
+          "step": 0.05,
+          "default": 0.35,
+          "transport": "app_local"
+        },
+        {
+          "key": "app.face_gaze_deadzone",
+          "label_de": "Blick-Totzone (gegen Zittern)",
+          "description_de": "Kleine Bewegungen in der Bildmitte lösen keine unnötigen Mikro-Kopfkorrekturen aus.",
+          "type": "float",
+          "unit": "%",
+          "min": 2.0,
+          "max": 18.0,
+          "step": 1.0,
+          "default": 6.0,
+          "transport": "app_local"
+        }
+      ]
+    },
+    {
+      "id": "motion",
+      "title_de": "Bewegungen & Fahrmodus",
+      "icon": "walk",
+      "settings": [
+        {
+          "key": "robot.mode",
+          "label_de": "Fortbewegungsart (Füße / Rollen)",
+          "description_de": "Wechselt zwischen normalem Gehen auf zwei Füßen und dem Roller-Skating-Modus (mit Rollen).",
+          "type": "enum",
+          "options": [
+            {"value": "walk", "label_de": "Gehen (walk)"},
+            {"value": "roller", "label_de": "Rollen (roller)"}
+          ],
+          "default": "walk",
+          "transport": "rpc",
+          "rpc_get": "robot.mode",
+          "rpc_set": "robot.setMode",
+          "live_apply": true
+        },
+        {
+          "key": "pad_drive.vx_max",
+          "label_de": "Maximale Vorwärtsgeschwindigkeit",
+          "description_de": "Begrenzt, wie schnell die Ente maximal vorwärts läuft.",
+          "type": "float",
+          "unit": "m/s",
+          "min": 0.10,
+          "max": 0.35,
+          "step": 0.02,
+          "default": 0.28,
+          "transport": "robotd_toml_ssh",
+          "live_apply": true
+        },
+        {
+          "key": "pad_drive.vyaw_max",
+          "label_de": "Maximale Drehgeschwindigkeit",
+          "description_de": "Begrenzt, wie schnell sich die Ente auf der Stelle dreht.",
+          "type": "float",
+          "unit": "rad/s",
+          "min": 0.30,
+          "max": 1.20,
+          "step": 0.05,
+          "default": 0.85,
+          "transport": "robotd_toml_ssh",
+          "live_apply": true
+        }
+      ]
+    },
+    {
+      "id": "head_beak",
+      "title_de": "Kopf & Schnabel",
+      "icon": "face",
+      "settings": [
+        {
+          "key": "robot.flashlight",
+          "label_de": "Gesichtslicht (LED)",
+          "description_de": "Schaltet die integrierte Gesichtsbeleuchtung der Ente direkt ein oder aus.",
+          "type": "boolean",
+          "default": false,
+          "transport": "rpc",
+          "rpc_set": "robot.flashlight",
+          "live_apply": true
+        },
+        {
+          "key": "app.face_gaze_max_speed",
+          "label_de": "Maximale Kopfgeschwindigkeit (Tracking)",
+          "description_de": "Begrenzt die Winkelgeschwindigkeit beim automatischen Nachführen des Gesichts.",
+          "type": "float",
+          "unit": "rad/s",
+          "min": 0.20,
+          "max": 1.40,
+          "step": 0.10,
+          "default": 0.65,
+          "transport": "app_local"
+        }
+      ]
+    },
+    {
+      "id": "audio",
+      "title_de": "Geräusche & Sprache",
+      "icon": "volume",
+      "settings": [
+        {
+          "key": "robot.volume",
+          "label_de": "Lautstärke der Ente",
+          "description_de": "Regelt die Hardware-Lautstärke des Lautsprechers deiner Microduck.",
+          "type": "int",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "default": 80,
+          "transport": "rpc",
+          "rpc_get": "robot.volume",
+          "rpc_set": "robot.setVolume",
+          "live_apply": true
+        },
+        {
+          "key": "app.use_duck_speaker",
+          "label_de": "Tonausgabe über Ente (Port 9446)",
+          "description_de": "Leitet Sprachantworten direkt an den Lautsprecher der Ente mit synchroner Schnabelbewegung.",
+          "type": "boolean",
+          "default": true,
+          "transport": "app_local"
+        },
+        {
+          "key": "app.use_duck_mic",
+          "label_de": "Mikrofon der Ente nutzen (Port 9446)",
+          "description_de": "Hört direkt über das eingebaute PDM-Mikrofon der Microduck zu.",
+          "type": "boolean",
+          "default": true,
+          "transport": "app_local"
+        }
+      ]
+    },
+    {
+      "id": "controller",
+      "title_de": "Controller",
+      "icon": "gamepad",
+      "settings": [
+        {
+          "key": "pad_imu_head_control.enabled",
+          "label_de": "Kopfsteuerung durch Controller-Neigen (IMU)",
+          "description_de": "Neigt und dreht den Kopf der Ente im Modus „Gehen + Kopf“ (Steuerkreuz Rechts) durch Bewegen des Pro Controllers.",
+          "type": "boolean",
+          "default": false,
+          "transport": "robotd_toml_ssh",
+          "live_apply": true
+        },
+        {
+          "key": "pad_imu_head_control.gain",
+          "label_de": "Empfindlichkeit Controller-IMU",
+          "description_de": "Verstärkung der Kopfbewegung pro Neigungswinkel des Controllers.",
+          "type": "float",
+          "unit": "×",
+          "min": 0.3,
+          "max": 2.0,
+          "step": 0.1,
+          "default": 1.0,
+          "transport": "robotd_toml_ssh",
+          "live_apply": true
+        }
+      ]
+    },
+    {
+      "id": "autonomous",
+      "title_de": "Autonomes Verhalten & Spielmodi",
+      "icon": "spark",
+      "settings": [
+        {
+          "key": "robot.autonomous",
+          "label_de": "Autonomes Erkunden (autod)",
+          "description_de": "Lässt die Ente eigenständig umherwandern, sich umschauen und Hindernissen ausweichen (nur auf freiem Boden!).",
+          "type": "boolean",
+          "default": false,
+          "safety_confirm": true,
+          "transport": "rpc",
+          "rpc_set": "robot.autonomous",
+          "live_apply": true
+        },
+        {
+          "key": "robot.laserTrack",
+          "label_de": "Laser-Verfolgung",
+          "description_de": "Die Ente sucht und verfolgt einen roten Laserpunkt auf dem Boden.",
+          "type": "boolean",
+          "default": false,
+          "safety_confirm": true,
+          "transport": "rpc",
+          "rpc_set": "robot.laserTrack",
+          "live_apply": true
+        },
+        {
+          "key": "robot.theremin",
+          "label_de": "ToF-Theremin",
+          "description_de": "Verwandelt den Abstandssensor im Kopf in ein spielbares Musikinstrument.",
+          "type": "boolean",
+          "default": false,
+          "transport": "rpc",
+          "rpc_set": "robot.theremin",
+          "live_apply": true
+        }
+      ]
+    },
+    {
+      "id": "skills",
+      "title_de": "Skills & Community-Policies",
+      "icon": "store",
+      "settings": [
+        {
+          "key": "policy.allow_community",
+          "label_de": "Community-Skills auf der Ente erlauben",
+          "description_de": "Erlaubt der Firmware (updaterd), geprüfte Community-Policies außerhalb von pollen-robotics herunterzuladen.",
+          "type": "boolean",
+          "default": false,
+          "safety_confirm": true,
+          "transport": "robotd_toml_ssh",
+          "live_apply": true
+        }
+      ]
+    }
+  ]
+}

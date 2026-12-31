@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "source_reference": "pollen-robotics/microduck/docs/policy-manifest.md & microduck_rl/src/mjlab_microduck/layout.py",
+  "supported_families": [
+    {
+      "id": "legacy_61_14",
+      "label_de": "Standard-Familie (61 → 14, ohne Mund-Servo)",
+      "obs_len": 61,
+      "action_len": 14,
+      "min_model_api": 1,
+      "recurrent_model_api": 2,
+      "mouth_policy_allowed": false
+    },
+    {
+      "id": "mouth_v1_65_15",
+      "label_de": "Mund-Familie (65 → 15, mouth-v1, ab Firmware API 3)",
+      "obs_len": 65,
+      "action_len": 15,
+      "min_model_api": 3,
+      "mouth_policy_allowed": true,
+      "expected_layout": "mouth-v1"
+    }
+  ],
+  "security_rules": {
+    "allowed_extensions": [".onnx", ".json", ".md", ".txt", ".mp4", ".webm", ".mov", ".gif", ".png", ".jpg", ".jpeg", ".webp"],
+    "forbidden_extensions": [".pt", ".pth", ".pkl", ".ckpt", ".py", ".sh", ".bat", ".cmd", ".ps1", ".so", ".dll", ".exe", ".dylib"],
+    "max_metadata_bytes": 1048576,
+    "max_onnx_bytes": 26214400,
+    "require_float32_tensors": true,
+    "smoke_run_min_diff": 1e-9,
+    "max_lstm_state_elements": 1048576,
+    "reject_out_of_range_command": true,
+    "never_auto_execute_after_install": true
+  },
+  "valid_entry_poses": ["standing", "seated"],
+  "valid_kinds": ["episodic", "perpetual", "scripted"],
+  "valid_command_encodings_for_generic_skill": ["constant"],
+  "preview_resolution_order": [
+    "media/preview.mp4",
+    "preview.mp4",
+    "**/preview*.{mp4,webm,mov}",
+    "**/*.{mp4,webm,mov}",
+    "**/*.gif"
+  ],
+  "reference_candidates": [
+    {
+      "repo_id": "fffiloni/microduck-polite-bow-b1d864",
+      "expected_obs": 61,
+      "expected_act": 14,
+      "expected_model_api": 1,
+      "expected_entry_pose": "standing",
+      "expected_kind": "episodic",
+      "has_manifest_json": false,
+      "note_de": "Kein manifest.json (Fallback auf preview_metrics.json/ONNX-Shape); enthält checkpoints/model_final.pt (wird ignoriert)."
+    },
+    {
+      "repo_id": "RemiFabre/microduck-flamingo-cycle",
+      "expected_obs": 61,
+      "expected_act": 14,
+      "expected_model_api": 1,
+      "expected_entry_pose": "standing",
+      "expected_kind": "perpetual",
+      "has_manifest_json": true,
+      "note_de": "Perpetual-Skill (benötigt --hold Dauer & command=[1,1,0] sowie unwind=[0,1,0]); enthält control.py (wird strikt ignoriert)."
+    },
+    {
+      "repo_id": "HannesVonEssen/microduck-backwards-scoot",
+      "expected_obs": 61,
+      "expected_act": 14,
+      "expected_model_api": 1,
+      "expected_entry_pose": "seated",
+      "expected_kind": "perpetual",
+      "has_manifest_json": true,
+      "tested_on_hardware": true,
+      "note_de": "Nur im Sitzen (entry_pose=seated)! Auf echter Hardware getestet; enthält SHA256SUMS und checkpoint.pt (ignoriert)."
+    },
+    {
+      "repo_id": "pollen-robotics/microduck-object-grasp-v2",
+      "expected_obs": 65,
+      "expected_act": 15,
+      "expected_model_api": 3,
+      "expected_entry_pose": "standing",
+      "expected_kind": "episodic",
+      "has_manifest_json": true,
+      "mouth": "policy",
+      "command_min": [0.05, -0.05, 0.0],
+      "command_max": [0.15, 0.05, 0.0],
+      "note_de": "Mund-Familie (65→15, model_api=3, mouth=policy); Zielkoordinate [x,y,0] mit strikter Range-Prüfung (refuse, never clamp)."
+    }
+  ]
+}

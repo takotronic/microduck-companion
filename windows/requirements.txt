@@ -1,0 +1,9 @@
+# Runtime packages for Microduck Windows Companion (x64 Intel/AMD & ARM64).
+# Core stdlib modules retain graceful fallbacks when optional packages are absent.
+zeroconf>=0.136.0
+opencv-python-headless>=4.10.0
+pillow>=10.0.0
+paramiko>=3.5.0
+cryptography>=43.0.0
+onnxruntime>=1.20.0
+numpy>=1.26.0

@@ -1,0 +1,738 @@
+{
+  "schema_version": 1,
+  "languages": ["de", "en", "fr", "es", "zh"],
+  "chapters": [
+    {
+      "id": "setup",
+      "icon": "wifi",
+      "action_target": "pairing",
+      "title": {
+        "de": "1. Erste Einrichtung & QR-Kopplung",
+        "en": "1. First Setup & QR Pairing",
+        "fr": "1. Première configuration et appairage QR",
+        "es": "1. Configuración inicial y vinculación QR",
+        "zh": "1. 初次设置与二维码配对"
+      },
+      "summary": {
+        "de": "Verbinde Smartphone oder PC im selben WLAN über Noise NNpsk0 mit deiner Microduck.",
+        "en": "Connect your phone or PC on the same Wi-Fi network using Noise NNpsk0 encryption.",
+        "fr": "Connectez votre téléphone ou PC au même Wi-Fi avec le chiffrement Noise NNpsk0.",
+        "es": "Conecta tu teléfono o PC a la misma red Wi-Fi mediante cifrado Noise NNpsk0.",
+        "zh": "在同一 Wi-Fi 网络下使用 Noise NNpsk0 加密连接手机或电脑与小鸭。"
+      },
+      "steps": {
+        "de": [
+          "Schalte die Microduck ein und warte ca. 30 Sekunden, bis sie im selben WLAN erreichbar ist.",
+          "Öffne Einstellungen → Verbindung & Kopplung und tippe auf „LAN scannen“ (findet die Ente über mDNS oder Subnetz-Scan).",
+          "Scanne den physischen md1:-QR-Setup-Code auf dem Roboter (100 % offline, kein Cloud-Upload).",
+          "Prüfe das 3-Port-Dashboard: Port 9444 (Steuerung) und Port 9443 (Kamera) sollten grün leuchten."
+        ],
+        "en": [
+          "Power on your Microduck and wait about 30 seconds until it joins the same Wi-Fi network.",
+          "Open Settings → Connection & Pairing and tap \"Scan LAN\" (discovers the duck via mDNS or subnet scan).",
+          "Scan the physical md1: QR setup code on your robot (100% offline, never uploaded).",
+          "Check the 3-port dashboard: port 9444 (RPC control) and port 9443 (camera) should turn green."
+        ],
+        "fr": [
+          "Allumez votre Microduck et patientez environ 30 secondes le temps qu'il rejoigne le même Wi-Fi.",
+          "Ouvrez Paramètres → Connexion et appairage puis lancez « Scanner le LAN » (mDNS ou sous-réseau).",
+          "Scannez le QR code physique md1: sur le robot (100 % hors ligne, sans envoi cloud).",
+          "Vérifiez le tableau 3 ports : 9444 (contrôle) et 9443 (caméra) doivent passer au vert."
+        ],
+        "es": [
+          "Enciende tu Microduck y espera unos 30 segundos a que se una a la misma red Wi-Fi.",
+          "Abre Ajustes → Conexión y vinculación y pulsa «Escanear LAN» (descubrimiento por mDNS o subred).",
+          "Escanea el código QR físico md1: del robot (100 % sin conexión, nunca se sube a la nube).",
+          "Comprueba el panel de 3 puertos: 9444 (control) y 9443 (cámara) deben aparecer en verde."
+        ],
+        "zh": [
+          "开启 Microduck 电源，等待约 30 秒让它接入与您设备相同的 Wi-Fi 网络。",
+          "打开“设置 → 连接与配对”，点击“扫描局域网”（通过 mDNS 或子网扫描发现小鸭）。",
+          "扫描机器人机身上的 md1: 实体二维码（100% 离线解析，绝不上传）。",
+          "检查三端口状态面板：9444（控制）和 9443（摄像头）应显示为绿色。"
+        ]
+      }
+    },
+    {
+      "id": "safety",
+      "icon": "shield",
+      "action_target": "safety",
+      "title": {
+        "de": "2. Sicherheitsstufen & Not-STOPP",
+        "en": "2. Safety Levels & Emergency STOP",
+        "fr": "2. Niveaux de sécurité et STOP d'urgence",
+        "es": "2. Niveles de seguridad y PARADA de emergencia",
+        "zh": "2. 安全等级与紧急急停"
+      },
+      "summary": {
+        "de": "Wie der deterministische SafetyGatekeeper deine Ente schützt – unabhängig von jeder KI.",
+        "en": "How the deterministic SafetyGatekeeper protects your duck independently of any AI model.",
+        "fr": "Comment le SafetyGatekeeper déterministe protège votre canard indépendamment de l'IA.",
+        "es": "Cómo el SafetyGatekeeper determinista protege a tu pato con independencia de la IA.",
+        "zh": "确定性安全守门员如何在独立于任何 AI 模型的情况下保护您的小鸭。"
+      },
+      "steps": {
+        "de": [
+          "Die App startet immer im Modus „Ruhe“ (Diagnose): alle Motoren bleiben gesperrt.",
+          "„Nur Kopf“ erlaubt Blick, Schnabel und Haltung ohne Gefahr eines Weglaufens.",
+          "„Begleitetes Laufen“ erfordert eine bewusste Bestätigung und darf nur auf ebenem, freiem Boden genutzt werden.",
+          "Der rote STOPP-Knopf (oben auf jedem Bildschirm) stoppt Geschwindigkeit sofort und deaktiviert die Lauf-Policy."
+        ],
+        "en": [
+          "The app always starts in \"Rest\" (Diagnostic) mode with all locomotion motors locked.",
+          "\"Head Only\" enables head gaze, beak movement, and posture safely without walking.",
+          "\"Supervised Walk\" requires explicit confirmation and should only be used on flat, clear floors.",
+          "The red STOP button on every screen immediately zeroes velocity and disables the walking policy."
+        ],
+        "fr": [
+          "L'application démarre toujours en mode « Repos » (Diagnostic) avec les moteurs verrouillés.",
+          "« Tête seule » active le regard, le bec et la posture sans risque de déplacement.",
+          "« Marche supervisée » exige une confirmation explicite et un sol plat et dégagé.",
+          "Le bouton rouge STOP, visible partout, coupe immédiatement la vitesse et désactive la marche."
+        ],
+        "es": [
+          "La aplicación arranca siempre en modo «Reposo» (Diagnóstico) con los motores bloqueados.",
+          "«Solo cabeza» permite mover cabeza, pico y postura con seguridad sin caminar.",
+          "«Marcha supervisada» requiere confirmación explícita y un suelo plano y libre de obstáculos.",
+          "El botón rojo PARAR, visible en todas las pantallas, pone la velocidad a cero y desactiva la marcha al instante."
+        ],
+        "zh": [
+          "应用每次启动默认处于“休息”（诊断）模式，所有行走电机保持锁定。",
+          "“仅头部”模式可安全控制抬头、鸭嘴和姿态，不会意外行走。",
+          "“看护行走”需要手动确认，且仅应在平坦、无障碍的地面上使用。",
+          "每个界面顶部的红色“急停”按钮会立即将速度清零并关闭行走策略。"
+        ]
+      }
+    },
+    {
+      "id": "audio",
+      "icon": "mic",
+      "action_target": "audio",
+      "title": {
+        "de": "3. Enten-Audio-Brücke (Port 9446)",
+        "en": "3. Duck Audio Bridge (Port 9446)",
+        "fr": "3. Pont audio du canard (Port 9446)",
+        "es": "3. Puente de audio del pato (Puerto 9446)",
+        "zh": "3. 小鸭音频桥接（9446 端口）"
+      },
+      "summary": {
+        "de": "Sprich direkt über das Mikrofon und den Lautsprecher der Microduck – vollautomatische 1-Klick-Einrichtung ohne Schlüssel-Eintippen.",
+        "en": "Talk directly through Microduck's built-in microphone and speaker — automatic 1-click setup with zero manual SSH key typing.",
+        "fr": "Parlez via le micro et le haut-parleur du Microduck — configuration automatique en 1 clic, sans saisir de clé SSH.",
+        "es": "Habla con el micrófono y altavoz de Microduck: configuración automática en 1 clic sin escribir claves SSH.",
+        "zh": "直接通过小鸭内置麦克风与扬声器通话——全自动一键配置，无需手动输入 SSH 密钥。"
+      },
+      "steps": {
+        "de": [
+          "Halte die kleine RESET-Öffnung an der Microduck ca. 5 Sekunden gedrückt (bis es kurz hupt und blau blinkt), um den SSH-Wartungszugang für 30 Minuten zu öffnen.",
+          "Öffne Einstellungen → Audio & Enten-Brücke: Die App erkennt Port 22 und den SSH-Schlüssel deiner Ente vollautomatisch und speichert ihn sicher.",
+          "Tippe einmal auf „Automatisch einrichten“: Benutzer (microduck), Ed25519-Schlüssel, Krypto-Selbsttest und Dienststart laufen ohne Eintippen – danach hörst du sofort einen Bestätigungston aus der Ente!",
+          "Auf beschreibbarer Firmware startet die Audio-Brücke danach nach jedem Neustart dauerhaft von selbst; auf schreibgeschützter Pollen-Firmware reicht nach einem Neustart 1 Klick zum Wiederherstellen."
+        ],
+        "en": [
+          "Hold the small RESET pinhole on your Microduck for ~5 seconds (until it honks and blinks blue) to open Wi-Fi SSH for 30 minutes.",
+          "Open Settings → Audio & Duck Bridge: the app automatically detects port 22, fetches and pins your duck's SSH key, and stores a local Ed25519 keypair.",
+          "Tap \"Auto Setup\" once: default login (microduck), --self-test, and service startup run with zero typing, followed by an audible test chime on the duck's speaker!",
+          "On writable firmware the bridge persists across reboots automatically; on read-only shipping firmware it falls back cleanly to /run with 1-click recovery."
+        ],
+        "fr": [
+          "Maintenez le petit bouton RESET du Microduck pendant ~5 secondes (jusqu'au bip et au voyant bleu clignotant) pour ouvrir SSH pendant 30 minutes.",
+          "Ouvrez Paramètres → Audio et pont canard : l'app détecte automatiquement le port 22 et enregistre la clé SSH de votre canard.",
+          "Appuyez une fois sur « Configurer automatiquement » : connexion (microduck), autotest et démarrage se font sans rien taper, suivis d'un carillon de test sur le haut-parleur du canard !",
+          "Sur un firmware inscriptible, le pont reste actif après chaque redémarrage ; sur un système en lecture seule, 1 clic suffit pour le restaurer."
+        ],
+        "es": [
+          "Mantén pulsado el pequeño botón RESET de Microduck ~5 segundos (hasta que suene y parpadee en azul) para abrir SSH durante 30 minutos.",
+          "Abre Ajustes → Audio y puente del pato: la app detecta automáticamente el puerto 22 y guarda la clave SSH de tu pato.",
+          "Pulsa una vez «Configurar automáticamente»: acceso (microduck), autocomprobación y arranque sin escribir nada, seguido de un tono de prueba en el altavoz del pato.",
+          "En firmware modificable persiste tras cada reinicio; en firmware de solo lectura basta 1 clic para restaurarlo."
+        ],
+        "zh": [
+          "按住小鸭机身上的 RESET 小孔约 5 秒（直到发出提示音并蓝灯闪烁），即可临时开启 30 分钟 Wi-Fi SSH。",
+          "打开“设置 → 音频与小鸭桥接”：应用会自动检测 22 端口并自动识别、固定保存小鸭的 SSH 密钥。",
+          "轻点一次“自动配置”：默认登录（microduck）、加密自检与服务启动全自动完成，无需手动输入，随后小鸭扬声器会自动播放确认提示音！",
+          "在可写固件上重启后会自动持久运行；在只读固件上重启后只需一键即可快速恢复。"
+        ]
+      }
+    },
+    {
+      "id": "ai_models",
+      "icon": "brain",
+      "action_target": "ai",
+      "title": {
+        "de": "4. Lokale KI & optionale Cloud-Anbieter",
+        "en": "4. Local AI & Optional Cloud Providers",
+        "fr": "4. IA locale et fournisseurs cloud optionnels",
+        "es": "4. IA local y proveedores en la nube opcionales",
+        "zh": "4. 本地 AI 与可选云端服务"
+      },
+      "summary": {
+        "de": "Nutze Gemma 4 auf dem Gerät, Ollama/LM Studio im LAN oder bewusst freigeschaltete Cloud-APIs.",
+        "en": "Run on-device Gemma 4, LAN servers (Ollama/LM Studio), or explicitly opted-in cloud APIs.",
+        "fr": "Exécutez Gemma 4 embarqué, Ollama/LM Studio en LAN, ou des API cloud activées volontairement.",
+        "es": "Usa Gemma 4 local, servidores LAN (Ollama/LM Studio) o APIs en la nube activadas manualmente.",
+        "zh": "支持端侧 Gemma 4、局域网 Ollama/LM Studio，或手动授权的云端 API。"
+      },
+      "steps": {
+        "de": [
+          "Standardmäßig arbeitet die App 100 % lokal – ohne Cloud-Konto und ohne stillen Cloud-Fallback.",
+          "Wähle unter Einstellungen → KI-Modelle & Cloud zwischen On-Device (LiteRT-LM), LAN-Server oder 6 Cloud-Anbietern.",
+          "Du kannst getrennte Modelle für Sprache/Chat und Kamera-Vision festlegen (Split-Routing).",
+          "Nutze „Verbindung testen“, um Erreichbarkeit und verfügbare Modelle vor dem Gespräch live zu prüfen."
+        ],
+        "en": [
+          "By default the app runs 100% locally — no cloud account required and never any silent cloud fallback.",
+          "Under Settings → AI Models & Cloud, pick On-Device (LiteRT-LM), Local LAN server, or 6 opt-in cloud providers.",
+          "Assign independent models for Voice/Chat vs. Camera Vision using split audio/vision routing.",
+          "Use \"Test Connection\" to verify reachability and fetch live model lists before starting a conversation."
+        ],
+        "fr": [
+          "Par défaut, l'application fonctionne 100 % en local, sans compte cloud ni bascule silencieuse.",
+          "Dans Paramètres → Modèles IA et Cloud, choisissez Embarqué (LiteRT-LM), Serveur LAN ou 6 fournisseurs cloud optionnels.",
+          "Configurez des modèles distincts pour la voix/discussion et la vision caméra (routage séparé).",
+          "Utilisez « Tester la connexion » pour vérifier l'accès et charger la liste des modèles."
+        ],
+        "es": [
+          "De forma predeterminada la app funciona 100 % en local, sin cuentas ni envío silencioso a la nube.",
+          "En Ajustes → Modelos de IA y nube elige En dispositivo (LiteRT-LM), Servidor LAN o 6 proveedores en la nube opcionales.",
+          "Asigna modelos independientes para Voz/Chat y Visión de cámara mediante enrutamiento dividido.",
+          "Usa «Probar conexión» para verificar la conectividad y cargar los modelos disponibles."
+        ],
+        "zh": [
+          "应用默认 100% 本地运行，无需云账号，也绝不会静默回退到云端。",
+          "在“设置 → AI 模型与云端”中可选择端侧 LiteRT-LM、局域网服务器或 6 家可选云端服务商。",
+          "支持语音对话与摄像头视觉独立配置不同模型（分离路由）。",
+          "点击“测试连接”即可在对话前验证网络连通性并拉取最新模型列表。"
+        ]
+      }
+    },
+    {
+      "id": "attention_privacy",
+      "icon": "eye",
+      "action_target": "attention",
+      "title": {
+        "de": "5. Aufmerksamkeit & Datenschutz",
+        "en": "5. Attention & Privacy",
+        "fr": "5. Attention et confidentialité",
+        "es": "5. Atención y privacidad",
+        "zh": "5. 注视追踪与隐私保护"
+      },
+      "summary": {
+        "de": "Natürliche Blickführung ganz ohne Biometrie – und wie lokale Gesichtserkennung geschützt ist.",
+        "en": "Natural head gaze without biometrics — and how optional local face memory protects privacy.",
+        "fr": "Suivi du regard naturel sans biométrie, et protection de la mémoire faciale locale optionnelle.",
+        "es": "Seguimiento natural de la mirada sin biometría y cómo se protege la memoria facial local.",
+        "zh": "无生物特征的自然视线追踪，以及可选本地人脸记忆的隐私保护机制。"
+      },
+      "steps": {
+        "de": [
+          "„Schau mich an“ nutzt nur die Gesichtsposition im Kamerabild (SmoothFaceGaze) – keine Fotos, keine Biometrie, kein Laufen.",
+          "„Personen/Enten/Alles beobachten“ nutzt die bordeigenen Detektoren des Roboters im sicheren Kopf-Modus.",
+          "„Folg mir“ aktiviert das Laufen erst nach expliziter Sicherheits-Checkbox und respektiert jederzeit den STOPP-Knopf.",
+          "Optionale Personen-Erkennung (SFace 128D) erfordert Einwilligung, speichert nur lokale Vektoren und verwirft Rohfotos sofort."
+        ],
+        "en": [
+          "\"Look at Me\" only tracks face coordinates in RAM (SmoothFaceGaze) — zero saved photos, zero biometrics, no walking.",
+          "\"Watch People / Ducks / Everything\" uses the robot's on-board detectors safely in head-tracking mode.",
+          "\"Follow Me\" activates walking only after explicit safety confirmation and always yields to STOP.",
+          "Optional person recognition (SFace 128D) requires consent, stores only local vectors, and discards raw photos immediately."
+        ],
+        "fr": [
+          "« Regarde-moi » suit uniquement la position du visage en RAM — aucune photo enregistrée, aucune biométrie, aucune marche.",
+          "« Observer personnes / canards / tout » utilise les détecteurs embarqués du robot en mode tête sûre.",
+          "« Suis-moi » active la marche uniquement après confirmation de sécurité explicite et cède toujours à STOP.",
+          "La reconnaissance faciale locale (SFace 128D) requiert un consentement, ne stocke que des vecteurs locaux et supprime les photos brutes."
+        ],
+        "es": [
+          "«Mírame» solo sigue coordenadas faciales en RAM: sin fotos guardadas, sin biometría y sin caminar.",
+          "«Observar personas / patos / todo» usa los detectores integrados del robot en modo seguro de cabeza.",
+          "«Sígueme» activa la marcha solo tras confirmación explícita de seguridad y siempre cede ante PARAR.",
+          "El reconocimiento local (SFace 128D) exige consentimiento, guarda solo vectores locales y descarta las fotos originales al instante."
+        ],
+        "zh": [
+          "“看着我”仅在内存中追踪人脸坐标（SmoothFaceGaze），不保存照片、不提取生物特征、不启用行走。",
+          "“观察人物/小鸭/全部”调用机器人内置检测器，安全地仅转动头部。",
+          "“跟着我”必须勾选安全确认后才会启用行走，且随时服从急停指令。",
+          "可选的本地人物识别（SFace 128D）需先记录同意，仅保留本地特征向量并立即销毁原始照片。"
+        ]
+      }
+    },
+    {
+      "id": "skills_onnx",
+      "icon": "sparkles",
+      "action_target": "skills",
+      "title": {
+        "de": "6. Skills, ONNX-Policies & Ablaufeditor",
+        "en": "6. Skills, ONNX Policies & Sequence Editor",
+        "fr": "6. Compétences, politiques ONNX et éditeur",
+        "es": "6. Habilidades, políticas ONNX y editor",
+        "zh": "6. 技能、ONNX 策略与序列编辑器"
+      },
+      "summary": {
+        "de": "Sicher neue Tricks installieren, eigene Abläufe bauen oder im Pollen-Simulator testen.",
+        "en": "Safely install verified policies, compose custom sequences, or test in the Pollen Simulator.",
+        "fr": "Installez des politiques vérifiées, composez des séquences ou testez dans le simulateur Pollen.",
+        "es": "Instala políticas verificadas, crea secuencias propias o prueba en el simulador de Pollen.",
+        "zh": "安全安装经校验的策略模型、编排自定义动作序列，或在 Pollen 模拟器中预览。"
+      },
+      "steps": {
+        "de": [
+          "Jede neue ONNX-Policy durchläuft 12 Prüfschritte: Datei-Whitelist (blockiert .py/.sh/.pt/.so), SHA-256 und ONNX-Smoke-Test.",
+          "Achte auf das Kompatibilitäts-Badge: Modelle müssen zur Modell-API deiner Ente (61→14 oder 65→15 mouth-v1) passen.",
+          "Community-Policies von Hugging Face sind standardmäßig aus und lassen sich per Opt-In freischalten.",
+          "Mit dem visuellen Ablaufeditor kombinierst du Bewegungen, Laute und Pausen ganz ohne RL-Training."
+        ],
+        "en": [
+          "Every ONNX policy passes a 12-step gate: strict file whitelist (blocks .py/.sh/.pt/.so), SHA-256 check, and ONNX smoke test.",
+          "Check the compatibility badge: policies must match your duck's model API (61→14 or 65→15 mouth-v1).",
+          "Third-party Hugging Face community policies are disabled by default and require explicit opt-in.",
+          "Use the visual Sequence Editor to combine moves, sounds, and pauses into custom tricks without RL training."
+        ],
+        "fr": [
+          "Chaque politique ONNX passe 12 vérifications : liste blanche stricte (.py/.sh/.pt/.so bloqués), SHA-256 et test ONNX.",
+          "Vérifiez le badge de compatibilité : le modèle doit correspondre à l'API du canard (61→14 ou 65→15 mouth-v1).",
+          "Les politiques communautaires Hugging Face sont désactivées par défaut (opt-in explicite requis).",
+          "L'éditeur visuel de séquences permet de créer des tours personnalisés sans entraînement RL."
+        ],
+        "es": [
+          "Cada política ONNX pasa 12 controles: lista blanca estricta (bloquea .py/.sh/.pt/.so), SHA-256 y prueba ONNX.",
+          "Comprueba la insignia de compatibilidad: debe coincidir con la API del pato (61→14 o 65→15 mouth-v1).",
+          "Las políticas comunitarias de Hugging Face vienen desactivadas por defecto (requieren activación manual).",
+          "Usa el editor visual de secuencias para crear trucos propios sin necesidad de entrenamiento RL."
+        ],
+        "zh": [
+          "每个 ONNX 策略都会经过 12 步安全校验：严格后缀白名单（拦截 .py/.sh/.pt/.so）、SHA-256 核验与 ONNX 冒烟测试。",
+          "留意兼容性徽章：模型输入输出维度必须匹配小鸭当前的模型 API（61→14 或 65→15 mouth-v1）。",
+          "Hugging Face 第三方社区策略默认关闭，需手动勾选开启。",
+          "使用可视化动作序列编辑器，无需强化学习训练即可自由组合动作、声音与停顿。"
+        ]
+      }
+    },
+    {
+      "id": "controller",
+      "icon": "gamepad",
+      "action_target": "controller",
+      "title": {
+        "de": "7. Gamepad-Controller & Tastenbelegung",
+        "en": "7. Gamepad Controller & Button Mapping",
+        "fr": "7. Manette et attribution des boutons",
+        "es": "7. Mando y asignación de botones",
+        "zh": "7. 游戏手柄与按键映射"
+      },
+      "summary": {
+        "de": "Die 4 Steuerkreuz-Modi, geschützte Sicherheitstasten und eigene Controller-Profile.",
+        "en": "Understand the 4 D-pad modes, protected safety buttons, and reusable controller profiles.",
+        "fr": "Maîtrisez les 4 modes de la croix directionnelle, les touches protégées et les profils.",
+        "es": "Domina los 4 modos de la cruceta, los botones de seguridad protegidos y los perfiles.",
+        "zh": "了解 4 种十字键模式、受保护的安全按键以及可复用的手柄配置文件。"
+      },
+      "steps": {
+        "de": [
+          "Wechsle in der interaktiven Controller-Ansicht zwischen Nintendo- und Xbox-Beschriftung sowie Vorder-/Oberansicht.",
+          "Die 4 Steuerkreuz-Modi schalten zwischen Nur Fahren, Nur Kopf, Kopf+Fahren und Körper+Kopf um.",
+          "Die 6 Aktionstasten (A, B, X, Y, LB, RB) lassen sich frei mit Skills belegen; Sicherheitstasten (Start/Select/Home/Sync/LT/RT) bleiben geschützt.",
+          "Speichere verschiedene Belegungen als lokale Profile und wechsle mit einem Klick."
+        ],
+        "en": [
+          "Switch between Nintendo and Xbox button labels and front/top/detail views in the interactive diagram.",
+          "The 4 D-pad modes switch cleanly between Move Only, Head Only, Head + Move, and Body + Head.",
+          "The 6 action buttons (A, B, X, Y, LB, RB) can be bound to skills; safety buttons (Start/Select/Home/Sync/LT/RT) stay protected.",
+          "Save multiple layouts as local controller profiles with one-click apply and rollback."
+        ],
+        "fr": [
+          "Basculez entre les libellés Nintendo et Xbox ainsi que les vues face/dessus/détail dans le schéma interactif.",
+          "Les 4 modes de la croix alternent entre Déplacement, Tête, Tête+Déplacement et Corps+Tête.",
+          "Les 6 boutons d'action (A, B, X, Y, LB, RB) sont configurables ; les boutons de sécurité restent protégés.",
+          "Enregistrez plusieurs dispositions en profils locaux avec application et restauration en un clic."
+        ],
+        "es": [
+          "Alterna entre etiquetas Nintendo y Xbox y vistas frontal/superior/detalle en el diagrama interactivo.",
+          "Los 4 modos de la cruceta cambian entre Solo mover, Solo cabeza, Cabeza+Mover y Cuerpo+Cabeza.",
+          "Los 6 botones de acción (A, B, X, Y, LB, RB) se asignan a habilidades; los botones de seguridad permanecen protegidos.",
+          "Guarda varios perfiles locales de mando para aplicarlos o revertirlos en un clic."
+        ],
+        "zh": [
+          "在交互式手柄图示中可随时切换任天堂/Xbox 标识以及正面、顶部与细节视图。",
+          "十字键支持 4 种模式：仅移动、仅头部、头部+移动、身体+头部。",
+          "6 个功能键（A、B、X、Y、LB、RB）可自由绑定技能；安全按键（Start/Select/Home/Sync/LT/RT）受保护不可覆盖。",
+          "可将不同映射保存为本地配置文件，随时一键切换或回滚。"
+        ]
+      }
+    },
+    {
+      "id": "backup_multiduck",
+      "icon": "sync",
+      "action_target": "backup",
+      "title": {
+        "de": "8. Verschlüsseltes Backup & Multi-Duck",
+        "en": "8. Encrypted Backup & Multi-Duck Registry",
+        "fr": "8. Sauvegarde chiffrée et multi-canards",
+        "es": "8. Copia cifrada y registro multi-pato",
+        "zh": "8. 加密备份与多小鸭管理"
+      },
+      "summary": {
+        "de": "Übertrage Erinnerungen & Profile sicher per .mduck-Datei und verwalte mehrere Roboter.",
+        "en": "Sync memories and profiles safely with .mduck bundles and manage multiple Microducks.",
+        "fr": "Synchronisez mémoires et profils avec .mduck et gérez plusieurs Microducks.",
+        "es": "Sincroniza recuerdos y perfiles mediante .mduck y gestiona varios Microducks.",
+        "zh": "使用加密 .mduck 文件安全同步记忆与配置，并管理多台 Microduck 机器人。"
+      },
+      "steps": {
+        "de": [
+          "Exportiere deine Erinnerungen, Tricks und Einstellungen als AES-256-GCM-verschlüsselte .mduck-Datei mit Passphrase.",
+          "API-Schlüssel, QR-Setup-Codes und biometrische Gesichtsdaten werden aus Sicherheitsgründen niemals mitexportiert.",
+          "Lege unter Einstellungen → Roboter & Fähigkeiten beliebig viele Microducks mit eigenen Profilen an.",
+          "Beim Wechsel auf eine andere Ente werden aktive Bewegungen automatisch sicher gestoppt."
+        ],
+        "en": [
+          "Export memories, tricks, and settings as an AES-256-GCM encrypted .mduck bundle protected by your passphrase.",
+          "API keys, QR setup codes, and biometric face profiles are never included in sync bundles.",
+          "Register multiple Microducks with separate connection profiles under Settings → Robot & Capabilities.",
+          "Switching to another duck automatically stops any active motion jobs before reconnecting."
+        ],
+        "fr": [
+          "Exportez mémoires, tours et paramètres dans un fichier .mduck chiffré en AES-256-GCM avec phrase secrète.",
+          "Les clés API, codes QR et profils faciaux biométriques ne sont jamais inclus dans les sauvegardes.",
+          "Enregistrez plusieurs Microducks avec des profils distincts sous Paramètres → Robot et capacités.",
+          "Changer de canard arrête automatiquement tout mouvement actif avant la reconnexion."
+        ],
+        "es": [
+          "Exporta recuerdos, trucos y ajustes en un archivo .mduck cifrado con AES-256-GCM y tu contraseña.",
+          "Las claves API, códigos QR y perfiles faciales biométricos nunca se incluyen en las copias.",
+          "Registra varios Microducks con perfiles de conexión separados en Ajustes → Robot y capacidades.",
+          "Cambiar de pato detiene automáticamente cualquier movimiento activo antes de reconectar."
+        ],
+        "zh": [
+          "通过口令将记忆、自定义技能和设置导出为 AES-256-GCM 加密的 .mduck 备份包。",
+          "出于安全考虑，API 密钥、二维码配对码及人脸特征绝不会包含在同步包内。",
+          "在“设置 → 机器人与能力”中可登记多台 Microduck 并保存各自独立的连接配置。",
+          "切换机器人时系统会自动安全停止所有运行中的运动任务。"
+        ]
+      }
+    }
+  ],
+  "troubleshooting": [
+    {
+      "id": "not_found",
+      "icon": "wifi_off",
+      "quick_action": "scan_lan",
+      "symptom": {
+        "de": "Ente wird im WLAN nicht gefunden",
+        "en": "Duck is not found on Wi-Fi",
+        "fr": "Le canard est introuvable sur le Wi-Fi",
+        "es": "No se encuentra el pato en el Wi-Fi",
+        "zh": "在 Wi-Fi 中找不到小鸭"
+      },
+      "causes": {
+        "de": "Anderes WLAN/Gastnetz, Client-Isolation am Router oder Roboter bootet noch.",
+        "en": "Different Wi-Fi/guest VLAN, router client isolation, or the robot is still booting.",
+        "fr": "Réseau Wi-Fi invité/différent, isolation client du routeur ou démarrage encore en cours.",
+        "es": "Red Wi-Fi distinta o de invitados, aislamiento de clientes o el robot aún está arrancando.",
+        "zh": "连接了不同的 Wi-Fi/访客网络、路由器开启了客户端隔离，或机器人仍在启动。"
+      },
+      "fixes": {
+        "de": [
+          "Prüfe, dass Handy/PC und Microduck im exakt selben Heim-WLAN (kein Gastnetz, kein VPN) sind.",
+          "Warte nach dem Einschalten 30–45 Sekunden und starte den LAN-Scan erneut.",
+          "Falls mDNS blockiert ist, gib die IP-Adresse der Ente direkt im Verbindungs-Bereich ein."
+        ],
+        "en": [
+          "Verify that your phone/PC and Microduck share the exact same Wi-Fi network (no guest Wi-Fi or VPN).",
+          "Wait 30–45 seconds after power-on and run \"Scan LAN\" again.",
+          "If your router blocks mDNS, enter the duck's local IP address manually in Connection & Pairing."
+        ],
+        "fr": [
+          "Vérifiez que votre téléphone/PC et Microduck partagent le même Wi-Fi (sans réseau invité ni VPN).",
+          "Attendez 30 à 45 secondes après la mise sous tension puis relancez le scan LAN.",
+          "Si le routeur bloque mDNS, saisissez manuellement l'adresse IP locale du canard."
+        ],
+        "es": [
+          "Comprueba que tu teléfono/PC y Microduck estén en la misma red Wi-Fi (sin red de invitados ni VPN).",
+          "Espera 30–45 segundos tras encenderlo y vuelve a ejecutar el escaneo LAN.",
+          "Si el router bloquea mDNS, introduce manualmente la dirección IP local del pato."
+        ],
+        "zh": [
+          "确认手机/电脑与 Microduck 处于同一家庭 Wi-Fi（关闭 VPN，勿使用访客网络）。",
+          "开机后等待 30–45 秒，再重新点击“扫描局域网”。",
+          "若路由器屏蔽了 mDNS，可在“连接与配对”中手动输入小鸭的局域网 IP。"
+        ]
+      }
+    },
+    {
+      "id": "qr_failed",
+      "icon": "qr_code",
+      "quick_action": "open_qr",
+      "symptom": {
+        "de": "QR-Setup-Code wird nicht erkannt oder Handshake schlägt fehl",
+        "en": "QR setup code fails to scan or Noise handshake fails",
+        "fr": "Échec du scan QR ou de la poignée de main Noise",
+        "es": "Fallo al escanear el QR o error en el apretón Noise",
+        "zh": "二维码无法识别或 Noise 握手失败"
+      },
+      "causes": {
+        "de": "Schlechtes Licht, falsche Groß-/Kleinschreibung beim manuellen Eintippen oder falscher Code einer anderen Ente.",
+        "en": "Low lighting, typo when pasting manually, or setup code belongs to a different Microduck.",
+        "fr": "Faible éclairage, faute de frappe manuelle ou code appartenant à un autre Microduck.",
+        "es": "Poca luz, error tipográfico manual o el código pertenece a otro Microduck.",
+        "zh": "光线不足、手动输入有误，或使用了另一台小鸭的配对码。"
+      },
+      "fixes": {
+        "de": [
+          "Leuchte den QR-Sticker gleichmäßig an und halte 15–25 cm Abstand zur Kamera.",
+          "Achte auf das vollständige Format beginnend mit „md1:“ (64 Hex-Zeichen Schlüssel).",
+          "Prüfe im Multi-Duck-Profil, ob der Code wirklich zur ausgewählten IP-Adresse gehört."
+        ],
+        "en": [
+          "Illuminate the QR label evenly and hold the camera 15–25 cm away.",
+          "Ensure the full setup code starts with \"md1:\" and contains the complete 64-hex key.",
+          "Confirm in Multi-Duck settings that the setup code matches the selected robot's IP address."
+        ],
+        "fr": [
+          "Éclairez uniformément l'étiquette QR et maintenez la caméra à 15–25 cm.",
+          "Vérifiez que le code complet commence par « md1: » avec les 64 caractères hexadécimaux.",
+          "Confirmez que ce code correspond bien à l'adresse IP du robot sélectionné."
+        ],
+        "es": [
+          "Ilumina bien la etiqueta QR y mantén la cámara a 15–25 cm de distancia.",
+          "Verifica que el código completo empiece por «md1:» e incluya los 64 caracteres hexadecimales.",
+          "Confirma en los ajustes multi-pato que el código corresponde a la IP del robot elegido."
+        ],
+        "zh": [
+          "确保二维码标签光线均匀，并将镜头保持在 15–25 厘米距离。",
+          "确认完整配对码以“md1:”开头且包含完整的 64 位十六进制密钥。",
+          "在多小鸭配置中核对该配对码与当前所选机器人的 IP 一致。"
+        ]
+      }
+    },
+    {
+      "id": "no_duck_audio",
+      "icon": "volume_off",
+      "quick_action": "open_audio_wizard",
+      "symptom": {
+        "de": "Kein Ton aus der Ente oder Mikrofon bleibt stumm",
+        "en": "No sound from the duck or duck microphone is silent",
+        "fr": "Aucun son du canard ou microphone muet",
+        "es": "Sin sonido en el pato o micrófono silencioso",
+        "zh": "小鸭无声音或麦克风无输入"
+      },
+      "causes": {
+        "de": "Audio-Brücke (Port 9446) nach Neustart noch nicht aktiv, Lautstärke auf 0 % oder Enten-Lautsprecher kurz belegt.",
+        "en": "Audio bridge (port 9446) not running yet after reboot, speaker muted, or duck speaker temporarily busy.",
+        "fr": "Pont audio (port 9446) inactif après redémarrage, volume à 0 % ou haut-parleur temporairement occupé.",
+        "es": "Puente de audio (puerto 9446) inactivo tras reiniciar, volumen en 0 % o altavoz temporalmente ocupado.",
+        "zh": "重启后音频桥接（9446 端口）尚未启动、扬声器静音，或小鸭扬声器暂时被占用。"
+      },
+      "fixes": {
+        "de": [
+          "Prüfe den Lautstärke-Regler auf dem Startbildschirm und tippe auf „Test-Ton auf Ente abspielen“.",
+          "Falls Port 9446 aus ist: RESET-Öffnung 5 Sek. drücken → Audio-Assistent öffnen → 1 Klick auf „Automatisch einrichten“ (SSH-Schlüssel & Zugang werden automatisch eingetragen).",
+          "Nur falls du das SSH-Passwort deiner Ente manuell geändert hast, trage es einmalig unter „Erweitert“ ein – ansonsten ist kein Eintippen nötig."
+        ],
+        "en": [
+          "Check the speaker volume slider on the Duck home screen and tap \"Play Test Chime on Duck\".",
+          "If port 9446 is closed: hold the RESET pinhole for 5 s → open the Audio Wizard → tap \"Auto Setup\" once (SSH key & login are handled automatically).",
+          "Only if you manually changed your duck's Linux password do you need to enter it once under \"Advanced\"."
+        ],
+        "fr": [
+          "Vérifiez le curseur de volume et appuyez sur « Jouer un son de test sur le canard ».",
+          "Si le port 9446 est fermé : maintenez RESET 5 s → ouvrez l'assistant audio → 1 clic sur « Configurer automatiquement » (clé SSH et accès automatiques).",
+          "Saisissez un mot de passe dans « Avancé » uniquement si vous avez modifié le mot de passe SSH par défaut du canard."
+        ],
+        "es": [
+          "Comprueba el volumen y pulsa «Reproducir tono de prueba en el pato».",
+          "Si el puerto 9446 está cerrado: mantén RESET 5 s → abre el asistente de audio → 1 clic en «Configurar automáticamente» (clave SSH y acceso automáticos).",
+          "Solo si cambiaste manualmente la contraseña SSH del pato deberás escribirla una vez en «Avanzado»."
+        ],
+        "zh": [
+          "检查主界面音量滑块，并点击“在小鸭上播放测试音”。",
+          "若 9446 端口未开启：按住 RESET 小孔 5 秒 → 打开音频向导 → 点击“自动配置”（SSH 密钥与账号均自动填写）。",
+          "仅当你手动修改过小鸭的默认 SSH 密码时，才需要在“高级”中填写一次自定义密码。"
+        ]
+      }
+    },
+    {
+      "id": "wont_move",
+      "icon": "lock",
+      "quick_action": "enable_walk",
+      "symptom": {
+        "de": "Ente bewegt sich nicht beim Joystick oder Laufen",
+        "en": "Duck does not move with joystick or walk commands",
+        "fr": "Le canard ne bouge pas avec le joystick ou la marche",
+        "es": "El pato no se mueve con el joystick ni al caminar",
+        "zh": "推动摇杆或发送行走指令时小鸭不动"
+      },
+      "causes": {
+        "de": "Sicherheitsstufe steht noch auf „Ruhe“ oder „Nur Kopf“, Not-STOPP ist aktiv oder Motoren schlafen.",
+        "en": "Safety level is still in \"Rest\" or \"Head Only\", emergency STOP is latched, or motors are asleep.",
+        "fr": "Le niveau de sécurité est encore sur « Repos » ou « Tête seule », STOP est actif ou les moteurs dorment.",
+        "es": "El nivel de seguridad sigue en «Reposo» o «Solo cabeza», PARAR está activo o los motores están inactivos.",
+        "zh": "安全模式仍处于“休息”或“仅头部”、急停尚未解除，或电机处于休眠状态。"
+      },
+      "fixes": {
+        "de": [
+          "Prüfe das Sicherheits-Badge: für Beine muss „Begleitetes Laufen“ bewusst bestätigt sein.",
+          "Tippe im Joystick-Bereich auf „Motoren wecken“, falls der Roboter nach STOPP im Ruhezustand ist.",
+          "Kontrolliere den Akkustand der Microduck und stelle sicher, dass der Boden frei und eben ist."
+        ],
+        "en": [
+          "Check the safety badge: leg motion requires explicitly confirming \"Supervised Walk\".",
+          "Tap \"Wake Motors\" in the Joystick panel if the robot is resting after an emergency STOP.",
+          "Verify Microduck's battery level and ensure it stands cleanly on a flat, unobstructed floor."
+        ],
+        "fr": [
+          "Vérifiez le badge de sécurité : la marche exige la confirmation explicite de « Marche supervisée ».",
+          "Appuyez sur « Réveiller les moteurs » dans le panneau Joystick après un STOP.",
+          "Contrôlez la batterie du Microduck et vérifiez qu'il repose sur un sol plat et dégagé."
+        ],
+        "es": [
+          "Comprueba la insignia de seguridad: caminar exige confirmar explícitamente «Marcha supervisada».",
+          "Pulsa «Activar motores» en el panel Joystick si el robot quedó detenido tras PARAR.",
+          "Revisa la batería de Microduck y asegúrate de que esté sobre una superficie plana y libre."
+        ],
+        "zh": [
+          "检查安全模式徽章：双腿移动必须先手动确认进入“看护行走”模式。",
+          "如果刚触发过急停，请在摇杆面板点击“唤醒电机”。",
+          "检查 Microduck 电量，并确保机器人平稳放置在平坦无障碍的地面上。"
+        ]
+      }
+    },
+    {
+      "id": "ai_no_reply",
+      "icon": "chat_error",
+      "quick_action": "open_ai",
+      "symptom": {
+        "de": "KI antwortet nicht oder meldet Zeitüberschreitung",
+        "en": "AI does not reply or times out",
+        "fr": "L'IA ne répond pas ou expire",
+        "es": "La IA no responde o agota el tiempo de espera",
+        "zh": "AI 无响应或请求超时"
+      },
+      "causes": {
+        "de": "Kein lokales Modell geladen, LAN-Server gestoppt, ungültiger API-Key oder fehlendes Cloud-Opt-In.",
+        "en": "No local model loaded, LAN server stopped, invalid API key, or cloud opt-in is disabled.",
+        "fr": "Aucun modèle local chargé, serveur LAN arrêté, clé API invalide ou opt-in cloud désactivé.",
+        "es": "No hay modelo local cargado, servidor LAN detenido, clave API inválida o nube desactivada.",
+        "zh": "未加载本地模型、局域网服务未运行、API 密钥无效，或未开启云端授权。"
+      },
+      "fixes": {
+        "de": [
+          "Öffne Einstellungen → KI-Modelle & Cloud und drücke „Verbindung testen“.",
+          "Für On-Device-KI prüfe, ob eine .litertlm-Datei importiert ist; für LAN prüfe, ob Ollama/LM Studio läuft.",
+          "Für Cloud-Anbieter aktiviere Cloud-Opt-In explizit und prüfe API-Key sowie Internetverbindung."
+        ],
+        "en": [
+          "Open Settings → AI Models & Cloud and run \"Test Connection\" for immediate diagnostics.",
+          "For On-Device AI, verify a .litertlm model is imported; for LAN AI, verify Ollama/LM Studio is running.",
+          "For cloud providers, confirm Cloud Opt-In is enabled and verify your API key and internet access."
+        ],
+        "fr": [
+          "Ouvrez Paramètres → Modèles IA et Cloud puis lancez « Tester la connexion ».",
+          "Pour l'IA embarquée, vérifiez l'import .litertlm ; pour le LAN, vérifiez qu'Ollama/LM Studio tourne.",
+          "Pour le cloud, activez l'opt-in explicite et vérifiez la clé API ainsi que l'accès Internet."
+        ],
+        "es": [
+          "Abre Ajustes → Modelos de IA y nube y ejecuta «Probar conexión».",
+          "Para IA en dispositivo, verifica que hayas importado un .litertlm; en LAN, comprueba Ollama/LM Studio.",
+          "Para proveedores en la nube, activa el permiso de nube y verifica la clave API y la conexión."
+        ],
+        "zh": [
+          "打开“设置 → AI 模型与云端”，点击“测试连接”查看实时诊断。",
+          "端侧 AI 请确认已导入 .litertlm 模型文件；局域网模式请确认 Ollama / LM Studio 正在运行。",
+          "云端模式请确认已手动开启云端授权，并核对 API 密钥与互联网连接。"
+        ]
+      }
+    },
+    {
+      "id": "camera_black",
+      "icon": "videocam_off",
+      "quick_action": "reconnect_camera",
+      "symptom": {
+        "de": "Kamerabild bleibt schwarz oder friert ein",
+        "en": "Camera feed stays black or freezes",
+        "fr": "L'image caméra reste noire ou figée",
+        "es": "La imagen de la cámara está negra o congelada",
+        "zh": "摄像头画面黑屏或卡顿"
+      },
+      "causes": {
+        "de": "WebRTC-Port 9443 unterbrochen, schwaches WLAN oder bereits von einem anderen Client belegt.",
+        "en": "WebRTC port 9443 interrupted, weak Wi-Fi signal, or another client already holds the stream.",
+        "fr": "Port WebRTC 9443 interrompu, signal Wi-Fi faible ou flux déjà utilisé par un autre appareil.",
+        "es": "Puerto WebRTC 9443 interrumpido, señal Wi-Fi débil u otro cliente ya usa la transmisión.",
+        "zh": "WebRTC 9443 端口中断、Wi-Fi 信号较弱，或视频流已被其他客户端占用。"
+      },
+      "fixes": {
+        "de": [
+          "Schließe andere offene Tabs oder Apps, die gleichzeitig mit derselben Microduck verbunden sind.",
+          "Tippe im Kamera-Bereich auf „Aktualisieren / Neu verbinden“, um die WebRTC-Sitzung sauber zurückzusetzen.",
+          "Prüfe im 3-Port-Dashboard, ob Port 9443 erreichbar ist, und verringere den Abstand zum WLAN-Router."
+        ],
+        "en": [
+          "Close any other browser tab or companion app currently streaming from the same Microduck.",
+          "Tap \"Refresh / Reconnect\" in the Camera panel to cleanly restart the WebRTC session.",
+          "Verify port 9443 is green in the 3-port dashboard and move closer to your Wi-Fi access point."
+        ],
+        "fr": [
+          "Fermez les autres onglets ou applications déjà connectés au même Microduck.",
+          "Appuyez sur « Actualiser / Reconnecter » dans la vue caméra pour relancer la session WebRTC.",
+          "Vérifiez que le port 9443 est vert dans le diagnostic et rapprochez-vous du routeur Wi-Fi."
+        ],
+        "es": [
+          "Cierra otras pestañas o aplicaciones conectadas simultáneamente al mismo Microduck.",
+          "Pulsa «Actualizar / Reconectar» en el panel de cámara para reiniciar la sesión WebRTC.",
+          "Comprueba que el puerto 9443 esté en verde y acércate al punto de acceso Wi-Fi."
+        ],
+        "zh": [
+          "关闭同时连接到同一台 Microduck 的其他浏览器标签页或伴侣应用。",
+          "在摄像头面板点击“刷新 / 重连”，干净地重建 WebRTC 会话。",
+          "在三端口诊断面板确认 9443 端口为绿色，并适当靠近 Wi-Fi 路由器。"
+        ]
+      }
+    },
+    {
+      "id": "overload_or_pad",
+      "icon": "gamepad",
+      "quick_action": "open_controller",
+      "symptom": {
+        "de": "Gamepad reagiert nicht oder Servo-Überlastung gemeldet",
+        "en": "Gamepad does not respond or servo overload is reported",
+        "fr": "La manette ne répond pas ou surcharge servo détectée",
+        "es": "El mando no responde o se informa sobrecarga de servos",
+        "zh": "手柄无响应或提示舵机过载"
+      },
+      "causes": {
+        "de": "Bluetooth-Controller im Schlafmodus, falscher Steuerkreuz-Modus oder mechanische Blockade/Überhitzung.",
+        "en": "Bluetooth controller asleep, wrong D-pad mode selected, or mechanical obstruction/servo overheat.",
+        "fr": "Manette Bluetooth en veille, mauvais mode de croix sélectionné ou blocage/surchauffe d'un servo.",
+        "es": "Mando Bluetooth en reposo, modo de cruceta incorrecto o bloqueo/sobrecalentamiento de servos.",
+        "zh": "蓝牙手柄休眠、十字键模式不匹配，或关节受阻/舵机过热。"
+      },
+      "fixes": {
+        "de": [
+          "Drücke bei Servo-Überlastung sofort STOPP, beseitige Hindernisse und lass die Gelenke 2–3 Minuten abkühlen.",
+          "Prüfe im Controller-Tab, ob der passende Steuerkreuz-Modus aktiv ist und ob der Controller gekoppelt ist.",
+          "Falls Tasten unerwartet reagieren, nutze „Alle Belegungen zurücksetzen“ oder wähle ein getestetes Profil."
+        ],
+        "en": [
+          "On servo overload, press STOP immediately, clear any mechanical obstruction, and let servos cool for 2–3 minutes.",
+          "Open the Controller tab to verify Bluetooth pairing and confirm the expected D-pad mode is active.",
+          "If buttons trigger unexpected actions, use \"Reset All Bindings\" or apply a verified controller profile."
+        ],
+        "fr": [
+          "En cas de surcharge servo, appuyez immédiatement sur STOP, dégagez tout obstacle et laissez refroidir 2–3 minutes.",
+          "Ouvrez l'onglet Manette pour vérifier l'appairage Bluetooth et le mode de croix actif.",
+          "Si des boutons agissent de façon inattendue, utilisez « Tout réinitialiser » ou appliquez un profil vérifié."
+        ],
+        "es": [
+          "Ante una sobrecarga de servos, pulsa PARAR de inmediato, retira cualquier obstáculo y deja enfriar 2–3 minutos.",
+          "Abre la pestaña Mando para verificar el emparejamiento Bluetooth y el modo de cruceta activo.",
+          "Si los botones actúan de forma inesperada, usa «Restablecer asignaciones» o aplica un perfil guardado."
+        ],
+        "zh": [
+          "若提示舵机过载，请立即按下急停、清除机械卡阻，并让关节静置冷却 2–3 分钟。",
+          "打开“手柄”页面检查蓝牙连接状态以及当前选中的十字键模式。",
+          "若按键动作异常，可点击“重置全部绑定”或重新应用已验证的手柄配置。"
+        ]
+      }
+    }
+  ]
+}
